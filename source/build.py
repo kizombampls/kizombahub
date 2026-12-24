@@ -1,0 +1,85 @@
+import re,sys,json
+SRC,OUT=sys.argv[1],sys.argv[2]
+s=open(SRC).read()
+def r(a,b,n=1):
+    global s
+    c=s.count(a)
+    assert c==n,(c,a[:90]); s=s.replace(a,b)
+def cut(a,z,b,incl=False):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:80]); i=s.index(a); j=s.index(z,i+len(a))+(len(z) if incl else 0); s=s[:i]+b+s[j:]
+cut('<meta name="claude:search"','\n','<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">')
+r("<script>\n{\n","<script src=\"firebase-bundle.js\"></script>\n<script src=\"config.js\"></script>\n<script src=\"backend.js\"></script>\n<script>\n{\n")
+s=re.sub(r"location\.hash=('[a-z]+'|d\.go)",r"nav2(\1)",s)
+r("const cur=()=>","const cur=()=>") if False else None
+r("cur=()=>{const h=location.hash.slice(1);","MYK=K+'-key',nav2=h=>{location.hash=h+(MY&&!ed?'~'+MY:'')},hkey=()=>{const m=location.hash.match(/~([A-Za-z0-9]{20,40})$/);return m?m[1]:''},cur=()=>{let h=location.hash.slice(1).split('~')[0];if(h=='p')h='student';")
+r("let who=null,","let MY=null,myst='none',stPin='',CF={},who=null,")
+r("const d=await window.claude?.use('db');if(!d)throw 0;","const d=KZ.store;")
+r("pin:String(d.pin||'')","pin:'link'")
+r("const gated=()=>who&&!ed&&self!==who;","const gated=()=>false;")
+r("f=web(pub[k]?.f||codes[k]?.f);","f=web(CF[k]||codes[k]?.f);")
+# pages
+i=s.index("teach(){if(adm&&!ed)return"); j=s.index("return `<div class=\"w g\"><header class=\"full\" style=\"display:grid;gap:6px;padding-block:6px\"><h1>Teachers</h1>",i)
+s=s[:i]+"""teach(){if(!ed)return `<div class="w g"><section class="c full" style="justify-items:center;text-align:center;padding-block:32px"><h1>Teachers only</h1><p>Sign in with the Google account Kizomba Mpls added for you.</p><button class="go" style="justify-self:center" data-gin>Sign in with Google</button></section></div>`;"""+s[j:]
+r("<p>Locks by itself after 10 minutes without a tap.</p><button class=\"go\" data-lock>Lock now</button>","<p class=\"s\">Only teachers can see this page.</p><div style=\"display:flex;gap:16px;align-items:center;flex-wrap:wrap\"><button class=\"go\" data-bk>Download a backup</button><button class=\"lk\" data-lock>Sign out</button></div>")
+r("<h2>Teacher PIN</h2>","<h2>Teacher PIN</h2><p>Type this on a student’s phone to stamp their passport.</p>")
+cut("students(){return","\ngate()","""students(){return `<div class="w g"><section class="c full" style="padding-block:28px"><h1>${myst=='wait'?'Opening your passport…':'Open your passport'}</h1>${myst=='wait'?'':`<p>${myst=='missing'?'That link doesn’t open a passport anymore. Ask your teacher for a new one.':myst=='offline'?'Can’t reach your passport right now. Check your internet, then try again.':'Your teacher sends you a private link. Open it once and this phone will remember you.'}</p>${myst=='offline'?'<button class="go" data-again>Try again</button>':''}<label class="f" for="plink">Paste your link<input id="plink" type="text" autocapitalize="off" autocomplete="off" placeholder="https://..."></label><button class="go" data-plink>Open my passport</button><p class="s">Not in a class yet?</p><a class="lk" style="padding-block:10px" href="${REG}" target="_blank" rel="noopener">Join Kizomba Mpls</a>`}</section></div>`},""")
+r("${ed?'':'<section class=\"full\"><button class=\"lk\" data-out>Sign out</button></section>'}","${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2><p>Add this page to your Home Screen and it opens like an app. On iPhone, tap Share, then Add to Home Screen. On Android, tap the menu, then Add to Home screen.</p><p class=\"s\">Your link is private, so don’t share it. Your teachers can see everything in your passport.</p><button class=\"lk\" data-out>Remove my passport from this phone</button></section>`}")
+cut("<section class=\"c\"><h2>Student PIN</h2>","</section>","""<section class="c"><h2>Passport link</h2><p>This private link opens ${esc(x.name)}’s passport. Send it only to them, or let them scan the code.</p><div class="qr">${KZ.qr(plk(who))}</div><button class="go" data-lk="${who}">Send the link</button>${ask=='nl'?`<p><b>Make a new link?</b> The old one will stop working.</p><div style="display:flex;gap:10px"><button class="go" data-nl>Yes, new link</button><button class="gh" data-ask="">Keep it</button></div>`:'<button class="lk" data-ask="nl">Make a new link</button>'}</section>""",True)
+r("To open it on their own phone, send them the class code.","It opens on their phone right away. Or send them the class code.")
+r("stamps, notes and PIN will be gone for good","stamps and notes will be gone for good")
+r("<span class=\"s\">PIN ${esc(x.pin)||'not set'}, week ${n},","<span class=\"s\">Week ${n},")
+r("${bar(a,b)}</button>${delH(id,x.name,'Delete')}</div>","${bar(a,b)}</button><div class=\"rcb\"><button class=\"lk\" data-lk=\"${id}\">Send link</button>${delH(id,x.name,'Delete')}</div></div>")
+r("This class is locked. Find your name, then type your class code to open it.","This class is locked. Open your passport, then type your class code.")
+s=s.replace("Find my name","Open my passport")
+r("</style>",".qr svg{width:min(240px,100%);display:block;border-radius:12px}.rcb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 4px;flex-wrap:wrap}.rcb .lk{min-height:44px;margin:0}.rcb .dlq{padding:0;flex:1 1 100%}</style>")
+r('data-pl value="${esc(codes.pl)}"','data-pl value="${esc(codes.pl??(codes.pl=\'https://open.spotify.com/playlist/1lzvb9Cysd1umnc5hYUpqK\'))}"')
+# tabs and routing
+r("[['students','Students'],['teach',ed?'Teachers':'Teachers '+LK]]","[...(ed?[]:[['students','My passport']]),['teach',ed?'Teachers':'Teachers '+LK]]")
+r("who?'students':me?","who?(ed?'teach':'students'):me?")
+r("$('hs').textContent=adm?'Class hub':'Student hub';","$('hs').textContent=ed?'Teacher view':'Student hub';")
+r("let c=cur();if(c=='notes'&&who&&!ed)c='student';","let c=cur();if(!ed&&MY&&!who&&ST.has(MY)&&(c=='student'||c=='students'||SR.includes(c)))who=MY;if(!ed&&who&&c=='students')c='student';if(ed&&(c=='students'||(!who&&(c=='student'||c=='notes'))))c='teach';if(c=='notes'&&who&&!ed)c='student';")
+r("addEventListener('hashchange',()=>draw(true));","addEventListener('hashchange',()=>{const k=hkey();if(k&&k!=MY&&!ed){openMy(k);return}draw(true)});")
+# clicks
+r("else if('lock' in d)lockUp();","""else if('lock' in d)KZ.signOut();
+else if('gin' in d){b.disabled=true;KZ.signIn().catch(x=>{const c=x?.code||'';if(/closed|cancelled/.test(c))return;say(c=='auth/unauthorized-domain'?'This web address isn’t on the approved list in Firebase yet.':c=='auth/popup-blocked'||navigator.standalone?'Open this page in Safari to sign in as a teacher.':'Google sign-in didn’t work. Try again.')}).finally(()=>b.disabled=false)}
+else if('plink' in d){const m=$('plink').value.trim().match(/([A-Za-z0-9]{20,40})$/);if(m)openMy(m[1],true);else say('That doesn’t look like a passport link.')}
+else if('again' in d)openMy(MY||hkey());
+else if(d.lk)sendLk(d.lk);
+else if('nl' in d){b.disabled=true;(async()=>{while(busy||dirty.size)await new Promise(r=>setTimeout(r,100));const o=who,v=cp(ST.get(o));gone.add(o);const n=await KZ.move(o,v);ST.delete(o);BASE.delete(o);ST.set(n,norm(v));BASE.set(n,cp(norm(v)));who=n;ask='';draw();say('New link ready. The old one no longer works.')})().catch(()=>{gone.delete(who);ask='';draw();say('That didn’t work. Try again.')})}
+else if('bk' in d){const o={made:new Date().toISOString(),students:Object.fromEntries(ST),codes},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='kizomba-hub-backup-'+o.made.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('Backup saved. Keep it private.')}""")
+cut("else if('out' in d){","\n","else if('out' in d){try{localStorage.removeItem(MYK)}catch{}stopMy?.();stopMy=null;ST.clear();BASE.clear();dirty.clear();MY=self=rem=null;myst='none';leave();nav2('home');draw(true)}")
+cut("function lockUp()","\n","function lockUp(){}")
+cut("const idle=()=>","\n","const idle=()=>{};")
+i=s.index("async function unlock(k,b)"); j=s.index("async function saveCodes",i)
+s=s[:i]+"""let stopMy=null;const plk=k=>location.origin+location.pathname+'#p~'+k,settle=async()=>{for(let i=0;i<80&&(busy||dirty.size);i++){if(!busy)flush();await new Promise(r=>setTimeout(r,100))}};
+async function sendLk(id){const x=ST.get(id),u=plk(id),t='Hi '+x.name.trim().split(/\\s+/)[0]+'! This is your Kizomba Mpls passport. The link is private, so please don’t share it.';try{if(navigator.share){await navigator.share({text:t,url:u});return}await navigator.clipboard.writeText(t+' '+u);say('Copied. Paste it in a message to '+x.name+'.')}catch(e){if(e?.name!='AbortError')say('Couldn’t copy the link. Let them scan the code in Teacher notes.')}}
+function loadCF(){const x=ST.get(MY);if(x)for(const k of x.series)if(CF[k]==null){CF[k]='';KZ.classLink(k).then(f=>{CF[k]=f;if(f&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))draw()})}}
+async function openMy(k,jump){stopMy?.();stopMy=null;if(MY&&MY!=k){ST.delete(MY);BASE.delete(MY);dirty.delete(MY);CF={};leave()}MY=k;self=rem=k;myst='wait';if(jump)nav2('student');draw(true);
+stopMy=await KZ.open(k,q=>{if(k!=MY||ed)return;const first=!ST.has(k);if(dirty.has(k)||busy)return;const v=norm(cp(q.data()));if(!first&&jq(v,ST.get(k)))return;ST.set(k,v);BASE.set(k,cp(v));myst='ok';dbs='ok';if(first)try{localStorage.setItem(MYK,k)}catch{}if(who)setS(ser);loadCF();if(first||!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){const y=scrollY;draw();scrollTo(0,y)}},why=>{if(k!=MY||ed)return;if(why=='missing'){try{localStorage.removeItem(MYK)}catch{}ST.delete(k);MY=self=rem=null;who=null;myst=why;nav2('students')}else{if(ST.has(k))return;myst=why}draw(true)})}
+async function unlock(k,b){const v=code($('code').value);if(!v){say('Type your class code first.');$('code').focus();return}if(!who)return;if(Date.now()<bad5){say('Too many tries. Wait a minute, then try again.');return}b.disabled=true;try{await settle();await KZ.unlock(MY,k,v);const x=ST.get(MY);if(!x.series.includes(k))x.series.push(k);const o=BASE.get(MY);if(o&&!o.series.includes(k))o.series.push(k);loadCF();draw(true);say('Kizomba '+k+' is open. Welcome in!')}catch(e){b.disabled=false;if(e?.code=='permission-denied'){if(++tries>4){tries=0;bad5=Date.now()+6e4}say('That code doesn’t match. Check it with your instructor.')}else say('Couldn’t check the code. Check your internet, then try again.')}}
+"""+s[j:]
+i=s.index("function tryStamp()"); j=s.index("let ht,hb;const stop",i)
+s=s[:i]+"""async function tryStamp(){const v=$('stpin').value.trim();if(Date.now()<bad5){say('Too many tries. Wait a minute, then try again.');return}if(!goodPin(v)){say('Type the teacher PIN.');return}$('stpin').blur();await webStamp(stp,v)}
+async function webStamp(m,v){const k=ser,dt=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});try{await settle();await KZ.stamp(MY,k,m,dt,v);tries=0;stPin=v;stOk=Date.now()+3e4;for(const o of[ST.get(MY),BASE.get(MY)])if(o){const q=k=='201'?o.S:(o.S['s'+k]={...blank(),...(o.S['s'+k]||{})});q.stamp={...q.stamp,[m]:dt}}setS(k);stp='';const y=scrollY;draw();scrollTo(0,y);say(M[m][0]+' stamped!')}catch(e){if(e?.code=='permission-denied'){stOk=0;if(++tries>4){tries=0;bad5=Date.now()+6e4}say('That’s not the teacher PIN.');if($('stpin')){$('stpin').value='';$('stpin').focus()}}else say('Couldn’t save the stamp. Check your internet, then try again.')}}
+function stamp(m){if(S.stamp[m])return;if(who&&!ed){if(Date.now()<stOk&&stPin){webStamp(m,stPin);return}stp=m;draw();$('stpin').focus({preventScroll:true});$('stbox').scrollIntoView({block:'center'});return}stp='';keep(()=>S.stamp[m]=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));say(M[m][0]+' stamped!')}
+"""+s[j:]
+# start-up
+i=s.index("setTimeout(()=>{slow=true;"); j=s.index("(async()=>{try{for(const n of[1,2,3,4,2021",i)
+s=s[:i]+"""const typing=()=>/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');adm=true;store=KZ.store;slow=true;let stopT=null;
+const lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student')}draw(true);
+KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t on the teacher list.');if(why=='offline')say('Can’t check your account. Check your internet, then try again.');
+if(!yes){if(!ed)return;ed=false;stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
+if(ed)return;ed=true;stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
+store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
+store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!typing())draw()}}).catch(()=>{});
+const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
+if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
+if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
+if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
+if(cur()!='teach')nav2('teach');else draw(true)});
+"""+s[j:]
+r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
+for bad in("window.claude","claude"):
+    assert bad not in s,bad
+open(OUT+'/index.html','w').write(s)

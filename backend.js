@@ -1,0 +1,32 @@
+/* Kizomba Mpls hub: saving and sign-in for the website. No student information is stored in this file. */
+(()=>{const F=window.FB,app=F.initializeApp(window.KZ_CONFIG),auth=F.getAuth(app),db=F.getFirestore(app);
+const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||''});
+const snap=(id,data,cache)=>({id,exists:!!data,data:()=>data,metadata:{fromCache:!!cache}});
+const newKey=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(24));return[...b].map(n=>a[n%a.length]).join('')};
+let teacher=false;
+const stu=/^students\/([A-Za-z0-9]+)$/;
+const store={
+doc:p=>{const m=p.match(stu);return{
+async get(){const q=await F.getDoc(D(p));if(!q.exists())return snap(p.split('/').pop(),null,q.metadata.fromCache);let d=q.data();if(m&&teacher){const r=await F.getDoc(D('private/'+m[1]));d={...d,...(r.exists()?r.data():{})}}return snap(q.id,d,q.metadata.fromCache)},
+async set(v){v=copy(v);if(m){const b=F.writeBatch(db);if(teacher){b.set(D(p),PUB(v));b.set(D('private/'+m[1]),PRV(v))}else b.update(D(p),{name:v.name,S:v.S});return b.commit()}
+if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;b.set(D(p),o);for(const k of['201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||''});return b.commit()}
+return F.setDoc(D(p),v)},
+async delete(){if(m){const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
+collection:c=>({doc:()=>({id:newKey()}),
+async get(){const q=await F.getDocs(F.collection(db,c));return{docs:q.docs.map(x=>snap(x.id,x.data()))}},
+onSnapshot(ok,no){let A=null,B=null;const go=()=>{if(A&&B)ok({metadata:{fromCache:A.metadata.fromCache},docs:A.docs.map(x=>snap(x.id,{...x.data(),...(B.get(x.id)||{})}))})};
+const u=F.onSnapshot(F.collection(db,c),q=>{A=q;go()},no),w=F.onSnapshot(F.collection(db,'private'),q=>{B=new Map(q.docs.map(x=>[x.id,x.data()]));go()},no);return()=>{u();w()}}})};
+let ready;const anon=()=>ready??=new Promise((ok,no)=>{const u=F.onAuthStateChanged(auth,async x=>{u();try{ok(x||(await F.signInAnonymously(auth)).user)}catch(e){ready=null;no(e)}})});
+window.KZ={store,newKey,
+async open(key,ok,no){try{const u=await anon();const q=await F.getDoc(D('students/'+key));if(!q.exists()){no('missing');return()=>{}}
+await F.setDoc(D('links/'+u.uid),{key}).catch(()=>{});
+return F.onSnapshot(D('students/'+key),{includeMetadataChanges:true},x=>x.metadata.hasPendingWrites?0:x.exists()?ok(snap(key,x.data(),x.metadata.fromCache)):x.metadata.fromCache||no('missing'),()=>no('offline'))}catch(e){no(e.code=='permission-denied'?'missing':'offline');return()=>{}}},
+async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()?q.data().f||'':''}catch{return''}},
+/* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
+async stamp(key,k,m,date,pin){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
+async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
+async move(key,v){const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
+onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
+async signIn(){const p=new F.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await F.signInWithPopup(auth,p)},
+async signOut(){teacher=false;ready=null;await F.signOut(auth)},
+qr(t){const q=F.qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1z`;return`<svg viewBox="0 0 ${n+6} ${n+6}" role="img" aria-label="QR code for this passport" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}}})();

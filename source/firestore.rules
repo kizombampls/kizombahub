@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function teacher() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['TEACHER_EMAIL'];
+    }
+    function was() { return resource.data; }
+    function now() { return request.resource.data; }
+    function part(d, k) { return k == '201' ? d.S : d.S.get('s' + k, {}); }
+    function stampsSame(k) { return part(now(), k).get('stamp', {}) == part(was(), k).get('stamp', {}); }
+    function teacherWordsSame(k) {
+      return !part(now(), k).get('txt', {}).diff(part(was(), k).get('txt', {})).affectedKeys()
+        .hasAny(['tg1','tg2','tg3','tg4','tw1','tw2','tw3','tw4','ans1','ans2','ans3','ans4']);
+    }
+    function proof(id, what) { return getAfter(/databases/$(db)/documents/students/$(id)/proof/$(what)).data; }
+    function teach(what) { return get(/databases/$(db)/documents/teach/$(what)).data; }
+    function pinOk(id) {
+      return proof(id, 'stamp').t == request.time
+        && teach('pin').pin.size() >= 4
+        && proof(id, 'stamp').pin == teach('pin').pin;
+    }
+    function codeOk(id) {
+      return now().series.toSet().difference(was().series.toSet()) == [proof(id, 'code').k].toSet()
+        && now().series.hasAll(was().series)
+        && proof(id, 'code').t == request.time
+        && proof(id, 'code').k in ['202', '203']
+        && teach('codes')[proof(id, 'code').k].c.size() >= 4
+        && proof(id, 'code').code == teach('codes')[proof(id, 'code').k].c;
+    }
+
+    match /students/{id} {
+      allow get: if teacher() || request.auth != null;
+      allow list, create, delete: if teacher();
+      allow update: if teacher() || (request.auth != null
+        && now().keys().hasOnly(['name', 'series', 'S'])
+        && now().name is string && now().name.size() > 0 && now().name.size() <= 80
+        && now().S is map
+        && teacherWordsSame('201') && teacherWordsSame('202') && teacherWordsSame('203')
+        && ((stampsSame('201') && stampsSame('202') && stampsSame('203')) || pinOk(id))
+        && (now().series == was().series || codeOk(id)));
+      match /proof/{what} {
+        allow create, update: if request.auth != null && what in ['stamp', 'code'] && now().keys().hasOnly(['pin', 'code', 'k', 't']) && now().t == request.time;
+      }
+    }
+    match /private/{id} { allow read, write: if teacher(); }
+    match /teach/{id} { allow read, write: if teacher(); }
+    match /open/{id} { allow read: if true; allow write: if teacher(); }
+    match /links/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid && now().keys().hasOnly(['key'])
+        && exists(/databases/$(db)/documents/students/$(now().key));
+    }
+    match /classes/{k} {
+      allow write: if teacher();
+      allow get: if teacher() || (request.auth != null
+        && k in get(/databases/$(db)/documents/students/$(get(/databases/$(db)/documents/links/$(request.auth.uid)).data.key)).data.series);
+    }
+  }
+}

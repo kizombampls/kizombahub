@@ -1,0 +1,2 @@
+/* Public address of the studio's database. This is not a password: the security rules decide who can read and change things. */
+window.KZ_CONFIG={apiKey:"AIzaSyCffwAmfp-Pjmnf01YumDVve_NzLzyPVhU",authDomain:"kizomba-mpls-kizomba-passport.firebaseapp.com",projectId:"kizomba-mpls-kizomba-passport",storageBucket:"kizomba-mpls-kizomba-passport.firebasestorage.app",messagingSenderId:"638942250829",appId:"1:638942250829:web:13b51ccbda799add925904"};
