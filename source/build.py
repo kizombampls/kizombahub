@@ -38,7 +38,7 @@ r('data-pl value="${esc(codes.pl)}"','data-pl value="${esc(codes.pl??(codes.pl=\
 i=s.index("<h1>Teachers</h1>"); j=s.index("</header>",i)+9
 s=s[:j]+"${codesIn?svCard():''}"+s[j:]
 # tabs and routing
-r("[['students','Students'],['teach',ed?'Teachers':'Teachers '+LK]]","[...(ed?[]:[['students','My passport']]),['teach',ed?'Teachers':'Teachers '+LK]]")
+r("[['students','Students'],['teach',ed?'Teachers':'Teachers '+LK]]","[...(ed?[]:[['students','Passport']]),['teach',ed?'Teachers':'Teachers '+LK]]")
 r("who?'students':me?","who?(ed?'teach':'students'):me?")
 r("$('hs').textContent=adm?'Class hub':'Student hub';","$('hs').textContent=ed?'Teacher view':'Student hub';")
 r("let c=cur();if(c=='notes'&&who&&!ed)c='student';","let c=cur();if(!ed&&MY&&!who&&ST.has(MY)&&(c=='student'||c=='students'||SR.includes(c)))who=MY;if(!ed&&who&&c=='students')c='student';if(ed&&(c=='students'||(!who&&(c=='student'||c=='notes'))))c='teach';if(c=='notes'&&who&&!ed)c='student';")
