@@ -82,8 +82,16 @@ const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.f
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
 putSv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
-if(cur()!='teach')nav2('teach');else draw(true)});
+if(cur()=='teach')draw(true);else if(['home','history','watch'].includes(cur())){const y=scrollY;draw();scrollTo(0,y)}else nav2('teach')});
 """+s[j:]
+# opening the site always starts on Home; a private link still opens its passport, and a refresh stays put
+i=s.index("draw();\ngetPub().then")
+s=s[:i]+"""const offP=()=>{if(/^#p~/.test(location.hash))history.replaceState(null,'','#student~'+hkey())},LS=K+'-left';let hidAt=0;
+{let left=0;try{left=+sessionStorage.getItem(LS)||0}catch{}const nt=performance.getEntriesByType?.('navigation')[0]?.type,k=hkey();if(/^#p~/.test(location.hash))offP();else if(nt!='back_forward'&&!(nt=='reload'&&performance.timeOrigin-left<5000)&&cur()!='home')history.replaceState(null,'',location.pathname+location.search+'#home'+(k?'~'+k:''))}
+addEventListener('pagehide',()=>{try{sessionStorage.setItem(LS,Date.now())}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5&&!typing()&&!dirty.size&&cur()!='home')nav2('home')});
+"""+s[i:]
+r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
 for bad in("window.claude","claude"):
     assert bad not in s,bad

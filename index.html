@@ -396,7 +396,7 @@ $('sub').innerHTML=gated()?'':who||me?subH(c):'';
 $('app').innerHTML=gated()?V.gate():isS?V.series(c):V[c]();mount(play);if(c=='history')setH(top?0:hi,'now');for(const k of['tabs','kids','sub']){const t=$(k).querySelector('[aria-current]');if(t)$(k).scrollLeft=t.offsetLeft-60}if(top)scrollTo(0,0);if(who&&!ed)watchN()}
 const ctx=e=>{S=e.target.closest?.('[data-base]')?root():ser=='201'?root():root()['s'+ser]||part(root(),ser)};
 function keep(fn){const y=scrollY,e=document.activeElement,d=e?.dataset?Object.entries(e.dataset):[];fn();save();draw();scrollTo(0,y);if(d.length){const q=d.map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('');document.querySelector('main '+q)?.focus({preventScroll:true})}}
-addEventListener('hashchange',()=>{const k=hkey();if(k&&k!=MY&&!ed){openMy(k);return}draw(true)});
+addEventListener('hashchange',()=>{offP();const k=hkey();if(k&&k!=MY&&!ed){openMy(k);return}draw(true)});
 const cheer=n=>{const[a,b]=prog(n);if(a==b)say('Week '+n+' complete. Beautiful work.')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;act=Date.now();ctx(e);const d=b.dataset;if(d.nx){const L=[...document.querySelectorAll('#tabs [data-go]')],t=L[L.findIndex(x=>x.hasAttribute('aria-current'))+ +d.nx];if(t){const n=d.nx;t.click();setTimeout(()=>{const q=document.querySelector(`#tabs [data-nx="${n}"]`);(q&&!q.disabled?q:document.querySelector('#tabs [aria-current]'))?.focus({preventScroll:true})},60)}return}if(who&&b.closest('#tabs')){leave();if(cur()==d.go){draw(true);return}}
 if('stu' in d){sq='';if(self!==rem&&self!==d.stu)self=null;who=d.stu;ser='201';if(cur()=='student')draw(true);else nav2('student')}
@@ -481,6 +481,10 @@ if(t.dataset.dph){const k=t.dataset.dph,im=new Image(),u=URL.createObjectURL(f);
 else if('photo' in t.dataset){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement('canvas'),w=270,h=360,k=Math.max(w/im.width,h/im.height);c.width=w;c.height=h;c.getContext('2d').drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);keep(()=>root().photo=c.toDataURL('image/jpeg',.75))};im.onerror=()=>say('That photo didn’t open. Try another one.');im.src=u}
 else if(t.dataset.vid){const n=+t.dataset.vid;load(n,f);keep(()=>{});db('readwrite',s=>s.put(f,n)).then(()=>{if(!bad[n])say('Saved on this phone only.')}).catch(()=>say('You can watch it now, but it won’t be here next time. Keep it in your photos.'))}});
 function db(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open(K,1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onerror=()=>no(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('v',mode),r=fn(t.objectStore('v'));t.oncomplete=()=>{ok(r.result);o.result.close()};t.onerror=t.onabort=()=>no(t.error)}catch(x){no(x)}}})}
+const offP=()=>{if(/^#p~/.test(location.hash))history.replaceState(null,'','#student~'+hkey())},LS=K+'-left';let hidAt=0;
+{let left=0;try{left=+sessionStorage.getItem(LS)||0}catch{}const nt=performance.getEntriesByType?.('navigation')[0]?.type,k=hkey();if(/^#p~/.test(location.hash))offP();else if(nt!='back_forward'&&!(nt=='reload'&&performance.timeOrigin-left<5000)&&cur()!='home')history.replaceState(null,'',location.pathname+location.search+'#home'+(k?'~'+k:''))}
+addEventListener('pagehide',()=>{try{sessionStorage.setItem(LS,Date.now())}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5&&!typing()&&!dirty.size&&cur()!='home')nav2('home')});
 draw();
 getPub().then(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))draw()}).catch(()=>{});
 const typing=()=>!!document.querySelector('.pl iframe')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');adm=true;store=KZ.store;slow=true;let stopT=null;
@@ -494,7 +498,7 @@ const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.f
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
 putSv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
-if(cur()!='teach')nav2('teach');else draw(true)});
+if(cur()=='teach')draw(true);else if(['home','history','watch'].includes(cur())){const y=scrollY;draw();scrollTo(0,y)}else nav2('teach')});
 (async()=>{try{for(const n of[1,2,3,4,2021,2022,2023,2024,2031,2032,2033,2034]){const f=await db('readonly',s=>s.get(n));if(f&&!url[n])load(n,f)}if(Object.keys(url).length&&!/INPUT/.test(document.activeElement?.tagName))draw()}catch{}})();
 }
 </script>
