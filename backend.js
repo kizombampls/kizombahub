@@ -21,6 +21,7 @@ window.KZ={store,newKey,
 async open(key,ok,no){try{const u=await anon();const q=await F.getDoc(D('students/'+key));if(!q.exists()){no('missing');return()=>{}}
 await F.setDoc(D('links/'+u.uid),{key}).catch(()=>{});
 return F.onSnapshot(D('students/'+key),{includeMetadataChanges:true},x=>x.metadata.hasPendingWrites?0:x.exists()?ok(snap(key,x.data(),x.metadata.fromCache)):x.metadata.fromCache||no('missing'),()=>no('offline'))}catch(e){no(e.code=='permission-denied'?'missing':'offline');return()=>{}}},
+async syncClasses(c){try{for(const k of['201','202','203']){const w={f:c[k]?.f||'',v:c.sv||''},q=await F.getDoc(D('classes/'+k)),h=q.exists()?q.data():{};if((h.f||'')!=w.f||(h.v||'')!=w.v)await F.setDoc(D('classes/'+k),w)}}catch{}},
 async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()?q.data():{}}catch{return{}}},
 /* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
 async stamp(key,k,m,date,pin){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},

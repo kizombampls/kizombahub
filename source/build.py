@@ -73,7 +73,7 @@ KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t 
 if(!yes){if(!ed)return;ed=false;stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
 if(ed)return;ed=true;stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
-store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!typing())draw()}}).catch(()=>{});
+store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());KZ.syncClasses(codes);if(!typing())draw()}}).catch(()=>{});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
@@ -83,4 +83,7 @@ if(cur()!='teach')nav2('teach');else draw(true)});
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
 for bad in("window.claude","claude"):
     assert bad not in s,bad
+import hashlib,os
+for f in('firebase-bundle.js','config.js','backend.js','logo-icon.png'):  # new address whenever a file changes, so phones never mix old and new
+    s=s.replace('="'+f+'"','="'+f+'?v='+hashlib.sha256(open(os.path.join(OUT,f),'rb').read()).hexdigest()[:8]+'"')
 open(OUT+'/index.html','w').write(s)
