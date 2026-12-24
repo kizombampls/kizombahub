@@ -9,7 +9,7 @@ const store={
 doc:p=>{const m=p.match(stu);return{
 async get(){const q=await F.getDoc(D(p));if(!q.exists())return snap(p.split('/').pop(),null,q.metadata.fromCache);let d=q.data();if(m&&teacher){const r=await F.getDoc(D('private/'+m[1]));d={...d,...(r.exists()?r.data():{})}}return snap(q.id,d,q.metadata.fromCache)},
 async set(v){v=copy(v);if(m){const b=F.writeBatch(db);if(teacher){b.set(D(p),PUB(v));b.set(D('private/'+m[1]),PRV(v))}else b.update(D(p),{name:v.name,S:v.S});return b.commit()}
-if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;b.set(D(p),o);for(const k of['201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||''});return b.commit()}
+if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;b.set(D(p),o);for(const k of['201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||'',v:v.sv||''});return b.commit()}
 return F.setDoc(D(p),v)},
 async delete(){if(m){const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
 collection:c=>({doc:()=>({id:newKey()}),
@@ -21,7 +21,7 @@ window.KZ={store,newKey,
 async open(key,ok,no){try{const u=await anon();const q=await F.getDoc(D('students/'+key));if(!q.exists()){no('missing');return()=>{}}
 await F.setDoc(D('links/'+u.uid),{key}).catch(()=>{});
 return F.onSnapshot(D('students/'+key),{includeMetadataChanges:true},x=>x.metadata.hasPendingWrites?0:x.exists()?ok(snap(key,x.data(),x.metadata.fromCache)):x.metadata.fromCache||no('missing'),()=>no('offline'))}catch(e){no(e.code=='permission-denied'?'missing':'offline');return()=>{}}},
-async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()?q.data().f||'':''}catch{return''}},
+async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()?q.data():{}}catch{return{}}},
 /* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
 async stamp(key,k,m,date,pin){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
 async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
