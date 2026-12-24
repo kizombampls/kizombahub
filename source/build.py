@@ -10,7 +10,7 @@ def cut(a,z,b,incl=False):
     assert s.count(a)==1,(s.count(a),a[:80]); i=s.index(a); j=s.index(z,i+len(a))+(len(z) if incl else 0); s=s[:i]+b+s[j:]
 cut('<meta name="claude:search"','\n','<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png"><link rel="icon" href="logo-icon.png">')
 r("<script>\n{\n","<script src=\"firebase-bundle.js\"></script>\n<script src=\"config.js\"></script>\n<script src=\"backend.js\"></script>\n<script>\n{\n")
-s=re.sub(r"location\.hash=('[a-z]+'|d\.go)",r"nav2(\1)",s)
+s=re.sub(r"location\.hash=('[a-z]+'|d\.go|d\.nt\.split\('-'\)\[0\])",r"nav2(\1)",s)
 r("const cur=()=>","const cur=()=>") if False else None
 r("cur=()=>{const h=location.hash.slice(1);","MYK=K+'-key',nav2=h=>{location.hash=h+(MY&&!ed?'~'+MY:'')},hkey=()=>{const m=location.hash.match(/~([A-Za-z0-9]{20,40})$/);return m?m[1]:''},cur=()=>{let h=location.hash.slice(1).split('~')[0];if(h=='p')h='student';")
 r("let who=null,","let MY=null,myst='none',stPin='',CF={},who=null,")
