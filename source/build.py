@@ -32,7 +32,7 @@ r("stamps, notes and PIN will be gone for good","stamps and notes will be gone f
 r("<span class=\"s\">PIN ${esc(x.pin)||'not set'}, week ${n},","<span class=\"s\">Week ${n},")
 r("${bar(a,b)}</button>${delH(id,x.name,'Delete')}</div>","${bar(a,b)}</button><div class=\"rcb\"><button class=\"lk\" data-lk=\"${id}\">Send link</button>${delH(id,x.name,'Delete')}</div></div>")
 s=s.replace("Find my name","Open my passport")
-r("</style>",".svc{background:#fff1dc;border-color:#ffb85c}.svc .lk{padding-block:8px;justify-self:start}.qr svg{width:min(240px,100%);display:block;border-radius:12px}.rcb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 4px;flex-wrap:wrap}.rcb .lk{min-height:44px;margin:0}.rcb .dlq{padding:0;flex:1 1 100%}</style>")
+s=s.replace("</style>",".svc{background:#fff1dc;border-color:#ffb85c}.svc .lk{padding-block:8px;justify-self:start}.qr svg{width:min(240px,100%);display:block;border-radius:12px}.rcb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 4px;flex-wrap:wrap}.rcb .lk{min-height:44px;margin:0}.rcb .dlq{padding:0;flex:1 1 100%}</style>",1)
 r('data-pl value="${esc(codes.pl)}"','data-pl value="${esc(codes.pl??(codes.pl=\'https://open.spotify.com/playlist/1lzvb9Cysd1umnc5hYUpqK\'))}"')
 i=s.index("<h1>Teachers</h1>"); j=s.index("</header>",i)+9
 s=s[:j]+"${rqCard()}${codesIn?svCard():''}"+s[j:]
