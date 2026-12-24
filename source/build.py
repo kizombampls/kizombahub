@@ -31,7 +31,6 @@ r("To open it on their own phone, send them the class code.","It opens on their 
 r("stamps, notes and PIN will be gone for good","stamps and notes will be gone for good")
 r("<span class=\"s\">PIN ${esc(x.pin)||'not set'}, week ${n},","<span class=\"s\">Week ${n},")
 r("${bar(a,b)}</button>${delH(id,x.name,'Delete')}</div>","${bar(a,b)}</button><div class=\"rcb\"><button class=\"lk\" data-lk=\"${id}\">Send link</button>${delH(id,x.name,'Delete')}</div></div>")
-r("This class is locked. Find your name, then type your class code to open it.","This class is locked. Open your passport, then type your class code.")
 s=s.replace("Find my name","Open my passport")
 r("</style>",".svc{background:#fff1dc;border-color:#ffb85c}.svc .lk{padding-block:8px;justify-self:start}.qr svg{width:min(240px,100%);display:block;border-radius:12px}.rcb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 4px;flex-wrap:wrap}.rcb .lk{min-height:44px;margin:0}.rcb .dlq{padding:0;flex:1 1 100%}</style>")
 r('data-pl value="${esc(codes.pl)}"','data-pl value="${esc(codes.pl??(codes.pl=\'https://open.spotify.com/playlist/1lzvb9Cysd1umnc5hYUpqK\'))}"')
