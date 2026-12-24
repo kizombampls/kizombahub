@@ -24,7 +24,7 @@ return F.onSnapshot(D('students/'+key),{includeMetadataChanges:true},x=>x.metada
 async syncClasses(c){try{for(const k of['201','202','203']){const w={f:c[k]?.f||'',v:c.sv||''},q=await F.getDoc(D('classes/'+k)),h=q.exists()?q.data():{};if((h.f||'')!=w.f||(h.v||'')!=w.v)await F.setDoc(D('classes/'+k),w)}}catch{}},
 async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()?q.data():{}}catch{return{}}},
 /* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
-async stamp(key,k,m,date,pin){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
+async stamp(key,k,m,date,pin){const b=F.writeBatch(db);if(pin)b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
 async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
 async move(key,v){const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},

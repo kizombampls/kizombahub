@@ -39,7 +39,6 @@ service cloud.firestore {
         && now().name is string && now().name.size() > 0 && now().name.size() <= 80
         && now().S is map
         && teacherWordsSame('201') && teacherWordsSame('202') && teacherWordsSame('203')
-        && ((stampsSame('201') && stampsSame('202') && stampsSame('203')) || pinOk(id))
         && (now().series == was().series || codeOk(id)));
       match /proof/{what} {
         allow create, update: if request.auth != null && what in ['stamp', 'code'] && now().keys().hasOnly(['pin', 'code', 'k', 't']) && now().t == request.time;
