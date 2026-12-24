@@ -9,7 +9,7 @@ const store={
 doc:p=>{const m=p.match(stu);return{
 async get(){const q=await F.getDoc(D(p));if(!q.exists())return snap(p.split('/').pop(),null,q.metadata.fromCache);let d=q.data();if(m&&teacher){const r=await F.getDoc(D('private/'+m[1]));d={...d,...(r.exists()?r.data():{})}}return snap(q.id,d,q.metadata.fromCache)},
 async set(v){v=copy(v);if(m){const b=F.writeBatch(db);if(teacher){b.set(D(p),PUB(v));b.set(D('private/'+m[1]),PRV(v))}else b.update(D(p),{name:v.name,S:v.S});return b.commit()}
-if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;b.set(D(p),o);for(const k of['101','102','103','201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||'',v:v.sv||''});return b.commit()}
+if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;if(v.du!=null)o.du=v.du;b.set(D(p),o);for(const k of['101','102','103','201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||'',v:v.sv||''});return b.commit()}
 return F.setDoc(D(p),v)},
 async delete(){if(m){const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
 collection:c=>({doc:()=>({id:newKey()}),
