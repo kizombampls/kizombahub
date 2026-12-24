@@ -27,6 +27,13 @@ async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()
 async stamp(key,k,m,date,pin){const b=F.writeBatch(db);if(pin)b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
 async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
 async move(key,v){const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
+/* Asking for access. A request opens nothing until a teacher approves it. */
+async ask(v){const u=await anon();await F.setDoc(D('requests/'+u.uid),{...copy(v),t:F.serverTimestamp()})},
+async watchAsk(fn){try{const u=await anon();return F.onSnapshot(D('requests/'+u.uid),x=>{if(x.exists())fn(x.data());else if(!x.metadata.fromCache)fn(null)},()=>{})}catch{return()=>{}}},
+async dropAsk(){const u=await anon();await F.deleteDoc(D('requests/'+u.uid))},
+asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{const v=x.data();return{id:x.id,name:String(v.name||''),contact:String(v.contact||''),want:(Array.isArray(v.want)?v.want:[]).filter(k=>/^(10|20)[123]$/.test(k)),key:/^[A-Za-z0-9]{20,40}$/.test(v.key||'')?v.key:'',ok:v.ok||''}}).filter(x=>x.name&&x.want.length)),()=>{})},
+decline(id){return F.deleteDoc(D('requests/'+id))},
+async approve(x,v){const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit()},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
 async signIn(){const p=new F.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await F.signInWithPopup(auth,p)},
 async signOut(){teacher=false;ready=null;await F.signOut(auth)},

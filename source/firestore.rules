@@ -47,6 +47,16 @@ service cloud.firestore {
     match /private/{id} { allow read, write: if teacher(); }
     match /teach/{id} { allow read, write: if teacher(); }
     match /open/{id} { allow read: if true; allow write: if teacher(); }
+    match /requests/{uid} {
+      allow get, delete: if teacher() || (request.auth != null && request.auth.uid == uid);
+      allow list: if teacher();
+      allow create, update: if teacher() || (request.auth != null && request.auth.uid == uid
+        && now().keys().hasOnly(['name', 'contact', 'want', 'key', 't'])
+        && now().name is string && now().name.size() > 0 && now().name.size() <= 80
+        && now().contact is string && now().contact.size() <= 120
+        && now().want is list && now().want.size() > 0 && now().want.size() <= 6
+        && now().t == request.time);
+    }
     match /links/{uid} {
       allow create, update: if request.auth != null && request.auth.uid == uid && now().keys().hasOnly(['key'])
         && exists(/databases/$(db)/documents/students/$(now().key));
