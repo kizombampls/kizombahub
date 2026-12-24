@@ -18,7 +18,7 @@ r("const d=await window.claude?.use('db');if(!d)throw 0;","const d=KZ.store;")
 r("pin:String(d.pin||'')","pin:'link'")
 r("const gated=()=>who&&!ed&&self!==who;","const gated=()=>false;")
 r("f=web(pub[k]?.f||codes[k]?.f);","f=web(CF[k]?.f||codes[k]?.f);")
-r("const svL=()=>web(pub.sv||codes.sv);","const svL=()=>web(ed?codes.sv:who?root().sv||CF[ser]?.v:'');")
+r("const svL=()=>web(pub.sv||codes.sv||pub[ser]?.f||codes[ser]?.f);","const svL=()=>web(ed?codes.sv:who?root().sv||CF[ser]?.v||CF[ser]?.f:'');")
 # pages
 i=s.index("teach(){if(adm&&!ed)return"); j=s.index("return `<div class=\"w g\"><header class=\"full\" style=\"display:grid;gap:6px;padding-block:6px\"><h1>Teachers</h1>",i)
 s=s[:i]+"""teach(){if(!ed)return `<div class="w g"><section class="c full" style="justify-items:center;text-align:center;padding-block:32px"><h1>Teachers only</h1><p>Sign in with the Google account Kizomba Mpls added for you.</p><button class="go" style="justify-self:center" data-gin>Sign in with Google</button></section></div>`;"""+s[j:]
@@ -77,7 +77,7 @@ KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t 
 if(!yes){if(!ed)return;ed=false;stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
 if(ed)return;ed=true;stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
-store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
+store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!codes.sv)codes.sv=SR.map(k=>codes[k]?.f).find(Boolean)||'';KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
