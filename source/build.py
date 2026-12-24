@@ -18,7 +18,7 @@ r("const d=await window.claude?.use('db');if(!d)throw 0;","const d=KZ.store;")
 r("pin:String(d.pin||'')","pin:'link'")
 r("const gated=()=>who&&!ed&&self!==who;","const gated=()=>false;")
 r("f=web(pub[k]?.f||codes[k]?.f);","f=web(CF[k]?.f||codes[k]?.f);")
-r("const svL=()=>web(pub.sv||codes.sv);","const svL=()=>web(CF[ser]?.v||codes.sv);")
+r("const svL=()=>web(pub.sv||codes.sv);","const svL=()=>web(ed?codes.sv:who?root().sv||CF[ser]?.v:'');")
 # pages
 i=s.index("teach(){if(adm&&!ed)return"); j=s.index("return `<div class=\"w g\"><header class=\"full\" style=\"display:grid;gap:6px;padding-block:6px\"><h1>Teachers</h1>",i)
 s=s[:i]+"""teach(){if(!ed)return `<div class="w g"><section class="c full" style="justify-items:center;text-align:center;padding-block:32px"><h1>Teachers only</h1><p>Sign in with the Google account Kizomba Mpls added for you.</p><button class="go" style="justify-self:center" data-gin>Sign in with Google</button></section></div>`;"""+s[j:]
@@ -55,7 +55,7 @@ cut("const idle=()=>","\n","const idle=()=>{};")
 i=s.index("async function unlock(k,b)"); j=s.index("async function saveCodes",i)
 s=s[:i]+"""let stopMy=null;const plk=k=>location.origin+location.pathname+'#p~'+k,settle=async()=>{for(let i=0;i<80&&(busy||dirty.size);i++){if(!busy)flush();await new Promise(r=>setTimeout(r,100))}};
 async function sendLk(id){const x=ST.get(id),u=plk(id),t='Hi '+x.name.trim().split(/\\s+/)[0]+'! This is your Kizomba Mpls passport. The link is private, so please don’t share it.';try{if(navigator.share){await navigator.share({text:t,url:u});return}await navigator.clipboard.writeText(t+' '+u);say('Copied. Paste it in a message to '+x.name+'.')}catch(e){if(e?.name!='AbortError')say('Couldn’t copy the link. Let them scan the code in Teacher notes.')}}
-function loadCF(){const x=ST.get(MY);if(x)for(const k of x.series)if(CF[k]==null){CF[k]={};KZ.classLink(k).then(f=>{CF[k]=f;if((f.f||f.v)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))draw()})}}
+let codesIn=false;const savedSv=()=>(svOk??codes.sv??'').trim();let svOk=null;function loadCF(){const x=ST.get(MY);if(x)for(const k of x.series)if(CF[k]==null){CF[k]={};KZ.classLink(k).then(f=>{CF[k]=f;if((f.f||f.v)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))draw()})}}
 async function openMy(k,jump){stopMy?.();stopMy=null;if(MY&&MY!=k){ST.delete(MY);BASE.delete(MY);dirty.delete(MY);CF={};leave()}MY=k;self=rem=k;myst='wait';if(jump)nav2('student');draw(true);
 stopMy=await KZ.open(k,q=>{if(k!=MY||ed)return;const first=!ST.has(k);if(dirty.has(k)||busy)return;const v=norm(cp(q.data()));if(!first&&jq(v,ST.get(k)))return;ST.set(k,v);BASE.set(k,cp(v));myst='ok';dbs='ok';if(first)try{localStorage.setItem(MYK,k)}catch{}if(who)setS(ser);loadCF();if(first||!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){const y=scrollY;draw();scrollTo(0,y)}else if(who)$('sub').innerHTML=subH(cur())},why=>{if(k!=MY||ed)return;if(why=='missing'){try{localStorage.removeItem(MYK)}catch{}ST.delete(k);MY=self=rem=null;who=null;myst=why;nav2('students')}else{if(ST.has(k))return;myst=why}draw(true)})}
 async function unlock(k,b){const v=code($('code').value);if(!v){say('Type your class code first.');$('code').focus();return}if(!who)return;if(Date.now()<bad5){say('Too many tries. Wait a minute, then try again.');return}b.disabled=true;try{await settle();await KZ.unlock(MY,k,v);const x=ST.get(MY);if(!x.series.includes(k))x.series.push(k);const o=BASE.get(MY);if(o&&!o.series.includes(k))o.series.push(k);loadCF();draw(true);say('Kizomba '+k+' is open. Welcome in!')}catch(e){b.disabled=false;if(e?.code=='permission-denied'){if(++tries>4){tries=0;bad5=Date.now()+6e4}say('That code doesn’t match. Check it with your instructor.')}else say('Couldn’t check the code. Check your internet, then try again.')}}
@@ -65,19 +65,20 @@ s=s[:i]+"""async function tryStamp(){const v=$('stpin').value.trim();if(Date.now
 async function webStamp(m,v){const k=ser,dt=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});try{await settle();await KZ.stamp(MY,k,m,dt,v);tries=0;stPin=v;stOk=Date.now()+3e4;for(const o of[ST.get(MY),BASE.get(MY)])if(o){const q=k=='201'?o.S:(o.S['s'+k]={...blank(),...(o.S['s'+k]||{})});q.stamp={...q.stamp,[m]:dt}}setS(k);stp='';const y=scrollY;draw();scrollTo(0,y);say(M[m][0]+' stamped!')}catch(e){if(e?.code=='permission-denied'){stOk=0;if(++tries>4){tries=0;bad5=Date.now()+6e4}say('That’s not the teacher PIN.');if($('stpin')){$('stpin').value='';$('stpin').focus()}}else say('Couldn’t save the stamp. Check your internet, then try again.')}}
 function stamp(m){if(S.stamp[m])return;if(who&&!ed){if(Date.now()<stOk&&stPin){webStamp(m,stPin);return}stp=m;draw();$('stpin').focus({preventScroll:true});$('stbox').scrollIntoView({block:'center'});return}stp='';keep(()=>S.stamp[m]=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));say(M[m][0]+' stamped!')}
 """+s[j:]
+r("codes=t;pub=o;say('Saved.')","codes=t;pub=o;svOk=t.sv;putSv();say('Saved.')")
 # start-up
 i=s.index("setTimeout(()=>{slow=true;"); j=s.index("(async()=>{try{for(const n of[1,2,3,4,2021",i)
 s=s[:i]+"""const typing=()=>/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');adm=true;store=KZ.store;slow=true;let stopT=null;
-const lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student')}draw(true);
+const putSv=()=>{if(!ed||!codesIn||dbs!='ok')return;const v=savedSv();for(const[id,x]of ST)if((x.S.sv||'')!==v){x.S.sv=v;queue(id)}},lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student')}draw(true);
 KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t on the teacher list.');if(why=='offline')say('Can’t check your account. Check your internet, then try again.');
 if(!yes){if(!ed)return;ed=false;stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
 if(ed)return;ed=true;stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
-store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());KZ.syncClasses(codes);if(!typing())draw()}}).catch(()=>{});
+store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
-if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
+putSv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
 if(cur()!='teach')nav2('teach');else draw(true)});
 """+s[j:]
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
