@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-zwIWsurBZCGfztKk3dnQtW0J+DIQJhH4k7imSg2jVHY=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OoU8Sf20eBCbXhSbt2wC936GDpVXe22MmrlF9VJbaxc=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Kizomba Mpls student hub</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png?v=095076cf"><link rel="icon" href="logo-icon.png?v=095076cf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -267,8 +267,8 @@ const HW=[0,
 const mvn=a=>{const l=a.map(m=>M[m][0]);return l.slice(0,-1).join(', ')+' and '+l[l.length-1]};
 for(const k in WS)[1,2,3,4].forEach(n=>Object.assign(WS[k][n],HW[n],{s:HW[n].s.map(t=>t.replace('{1}',mvn(MS[k].slice(0,2))).replace('{2}',mvn(MS[k].slice(2))).replace('{3}',mvn(MS[k])))}));
 WS[101]=[0,{t:'Basics, Connection and Saída',m:['basics','connection','saidas'],s:['Dance to one whole song. Practice your saídas.']},{t:'Shadow Position',m:['shadow'],s:['Watch one couple dance Urban Kiz. Can you spot them in shadow position?']},{t:'Leg Lifts & Sweeps',m:['sweeps'],s:['Practice your leg lifts and sweeps in one song.']},{t:'Practica',p:1,m:['saidas','shadow','sweeps'],s:['Dance one song with someone new.','Put your saídas, shadow position and leg lifts together in one song.']}];WS[101].b=1;
-WS[102]=[0,{t:'Basics, Connection and Estrela',m:['basics','connection','estrela'],s:['Dance one song with only your basics and estrela.']},{t:'Pivots and Arm Raises',m:['pivots','arms'],s:['Practice your pivots slowly, then dance them to one song.']},{t:'Open Saída',m:['osaida'],s:['Dance your open saída to one song.']},{t:'Blocks',m:['blocks'],s:['Dance your blocks to one song.']}];WS[102].b=1;
-WS[103]=[0,{t:'Retrocesso',m:['retrocesso'],s:['Dance your retrocesso to one song.']},{t:'Gallops',m:['gallops'],s:['Dance your gallops to one song.']},{t:'Creative Frame and Crosses',m:['frame','crosses'],s:['Practice your crosses slowly, then with music.']},{t:'Timing Changes',m:['timing'],s:['Pick one song and change your timing once.']}];WS[103].b=1;
+WS[102]=[0,{t:'Basics, Connection and Estrela',m:['basics','connection','estrela'],s:['Dance one song with only your basics and estrela.']},{t:'Pivots and Arm Raises',m:['pivots','arms'],s:['Practice your pivots slowly, then dance them to one song.']},{t:'Open Saída',m:['osaida'],s:['Dance to one song. Focus on your open saídas.']},{t:'Blocks',m:['blocks'],s:['Dance to one song. Focus on your blocks.']}];WS[102].b=1;
+WS[103]=[0,{t:'Retrocesso',m:['retrocesso'],s:['Dance to one song. Focus on your retrocesso.']},{t:'Gallops',m:['gallops'],s:['Dance to one song. Focus on your gallops.']},{t:'Creative Frame and Crosses',m:['frame','crosses'],s:['Practice your crosses slowly, then with music.']},{t:'Timing Changes',m:['timing'],s:['Pick one song and change your timing to the music. Speed up or slow down.']}];WS[103].b=1;
 const got=(q,m)=>/^u10\d\d$/.test(m)?WS[m.slice(1,4)][m[4]].m.every(t=>q.rate[m[4]+t]!=null):q.stamp[m];
 /* Urban Kiz stamps: every rating moves the gold, from pale (all Shaky) to deep (all Got it). */
 const GD=[[250,226,160],[245,182,58],[210,128,0]],UM=(q,m)=>WS[m.slice(1,4)][m[4]].m.map(t=>q.rate[m[4]+t]),
