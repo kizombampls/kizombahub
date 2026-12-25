@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-21TJXO+pPThScXmIGFwXhh81+REL4LSX028BFQTuoY4=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-xuWDRBMSC5PRPytZ8pcLdXOVsHHhq56wSOy0XqENap0=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Kizomba Mpls student hub</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png?v=095076cf"><link rel="icon" href="logo-icon.png?v=095076cf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -274,7 +274,7 @@ const got=(q,m)=>/^u10\d\d$/.test(m)?WS[m.slice(1,4)][m[4]].m.every(t=>q.rate[m[
 const GD=[[250,226,160],[245,182,58],[210,128,0]],UM=(q,m)=>WS[m.slice(1,4)][m[4]].m.map(t=>q.rate[m[4]+t]),
 gold=f=>{const i=f<.5?0:1,t=(f-i/2)*2,c=GD[i].map((a,k)=>Math.round(a+(GD[i+1][k]-a)*t));return`rgb(${c})`},
 cg=(q,m)=>{if(!got(q,m))return'';if(!/^u10\d\d$/.test(m))return'on';const v=UM(q,m).map(x=>+x||0);return`on gd" style="--gd:${gold(Math.min(1,v.reduce((x,y)=>x+y,0)/v.length/2))}`},
-lvS=n=>{const m=MS[ser][n-1],v=UM(S,m),l=v.filter(x=>x==null).length;return`<div class="lvs"><i class="${cg(S,m)}">${ring(m)}</i><p>${l?`Rate ${l==v.length?(l==1?'this move':'all '+l+' moves'):l+' more'} to earn this stamp.`:v.every(x=>x==2)?'<b>Stamp earned.</b> This is the deepest gold.':'<b>Stamp earned.</b> The gold gets deeper as you get more confident.'}</p></div>`};
+lvS=n=>{const m=MS[ser][n-1],v=UM(S,m),l=v.filter(x=>x==null).length;return`<div class="lvs"><i class="${cg(S,m)}">${ring(m)}</i><p>${l?`Rate ${l==v.length?(l==1?'this move':'all '+l+' moves'):l+' more'} to earn this stamp.`:v.every(x=>x==2)?'<b>Stamp earned.</b>':'<b>Stamp earned.</b> The gold gets deeper as you get more confident.'}</p></div>`};
 const hwOk=(o,n)=>!!o[n+'h5']||HW[n].s.every((_,i)=>o[n+'h'+i]),asks=x=>SR.flatMap(k=>{const t=(k=='201'?x.S:x.S['s'+k])?.txt||{};return[1,2,3,4].filter(n=>(t['ask'+n]||'').trim()&&!(t['ans'+n]||'').trim()).map(n=>k+' week '+n)}).join(', '),fbs=x=>SR.flatMap(k=>{const o=(k=='201'?x.S:x.S['s'+k])?.on||{};return[1,2,3,4].filter(n=>o[n+'fb']&&!o[n+'fbd']).map(n=>k+' week '+n)}).join(', ');
 const PL=[0,'Find a moment in the song worth accentuating.','Slow down to accentuate a moment in the song.','Speed up to accentuate a moment in the song.','Pick your own moments, slow or fast.'],EX={201:'Styling',202:'Leg lifts',203:'Turns and tricks'};
 const R=['Shaky','Getting there','Got it'],T=[['home','Home'],['history','History'],['watch','Watch']];
