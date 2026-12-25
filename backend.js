@@ -1,6 +1,6 @@
 /* Kizomba Mpls hub: saving and sign-in for the website. No student information is stored in this file. */
 (()=>{const F=window.FB,app=F.initializeApp(window.KZ_CONFIG),auth=F.getAuth(app),db=F.getFirestore(app);
-const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||''});
+const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||'',...(x.last?{last:x.last}:{})});
 const snap=(id,data,cache)=>({id,exists:!!data,data:()=>data,metadata:{fromCache:!!cache}});
 const newKey=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(24));return[...b].map(n=>a[n%a.length]).join('')};
 let teacher=false;

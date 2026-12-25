@@ -96,4 +96,9 @@ for bad in("window.claude","claude"):
 import hashlib,os
 for f in('firebase-bundle.js','config.js','backend.js','logo-icon.png'):  # new address whenever a file changes, so phones never mix old and new
     s=s.replace('="'+f+'"','="'+f+'?v='+hashlib.sha256(open(os.path.join(OUT,f),'rb').read()).hexdigest()[:8]+'"')
+# only this site's own code may run; code hidden in saved data is refused by the browser
+import base64,re
+inl=re.findall(r'<script>(.*?)</script>',s,re.S);assert len(inl)==1,len(inl)
+csp="script-src 'self' 'sha256-"+base64.b64encode(hashlib.sha256(inl[0].encode()).digest()).decode()+"' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+s=s.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'">',1);assert csp in s
 open(OUT+'/index.html','w').write(s)
