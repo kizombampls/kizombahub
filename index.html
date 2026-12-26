@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-I0fqpFhiq/OIEOSHX9N8c/2C4NXDvuvJkDXFSth3b9s=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-br9icO4FLuMBxyKuQJ0vCc3jrvNZY8uWvJBaFb/rULs=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Kizomba Mpls student hub</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png?v=095076cf"><link rel="icon" href="logo-icon.png?v=095076cf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -227,7 +227,7 @@ h2.sth{font-size:21px!important}.sth{display:flex;align-items:center;gap:10px;ma
 .phc{margin:8px 0 0;text-align:center;font-size:15px}.phc a{display:inline-block;padding:10px 0;color:#ffcf8d;font-weight:600}
 .c.occ{background:#fff1dc;border:0;box-shadow:0 14px 34px rgba(0,0,0,.35);gap:6px;padding:24px 22px}.occ .ocl{margin:0;font-size:14px;font-weight:700;color:#8a2467!important}.occ h2{margin:0;font-size:27px;line-height:1.12;letter-spacing:-.02em;color:#2a0824!important}.occ p{color:#2a0824!important;font-size:16.5px;line-height:1.5}
 .gdl h2{font-size:24px;margin-top:26px;color:#fff}.gdl h3{font-size:18px;margin:14px 0 0;color:#ffcf8d}.gdl p+p{margin-top:8px}.gdl ol{margin:6px 0;padding-left:22px;display:grid;gap:8px;line-height:1.6}
-.pvo{position:relative;margin-top:12px;padding:16px;border-radius:18px;background:#fff1dc;display:grid;gap:4px}.pvo span{font-size:13px;font-weight:700;color:#8a2467}.pvo h3{margin:0;font-size:19px;line-height:1.2;color:#2a0824}.pvo p{margin:0;font-size:15.5px;line-height:1.5;color:#2a0824!important}
+.pvo{margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:4px}.pvo span{font-size:14px;font-weight:600;color:#ffd9a3}.pvo h3{margin:0;font-size:17px;line-height:1.25;color:#fff}.pvo p{margin:0;font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -406,7 +406,7 @@ notes(){const x=ST.get(who);return `<div class="w g"><header class="full" style=
 <section class="full" style="display:grid;gap:16px;justify-items:start"><button class="lk" data-go="teach">Back to all students</button>${delH(who,x.name,'Delete this student')}</section></div>`},
 id(){return `<div class="w g">${asB(pass)}${visas()}${trk()}${asB(fun)}${asB(vfd)}</div>`},
 series(k){const n=S.wk||1,w=W[n],[a,b]=prog(n),f=web(CF[k]?.f||codes[k]?.f);
-const four=`<h2 class="full" style="margin-top:10px">The four weeks</h2>${[1,2,3,4].map(i=>`<section class="pvw k${i}">${W.b?'':art(i>2?W[i].m.slice(i==3?2:1):W[i].m)}<h2>Week ${i}</h2><p class="wtt">${W[i].t}</p>${W[i].p?`<p>${PRC}</p>`:''}${OC[k]?`<div class="pvo"><span>Our community</span><h3>${OC[k][i-1][0]}</h3><p>${OC[k][i-1][1]}</p></div>`:''}${W.b?'':`<p>Homework: ${W[i].h}</p>`}</section>`).join('')}`;
+const four=`<h2 class="full" style="margin-top:10px">The four weeks</h2>${[1,2,3,4].map(i=>`<section class="pvw k${i}">${W.b?'':art(i>2?W[i].m.slice(i==3?2:1):W[i].m)}<h2>Week ${i}</h2><p class="wtt">${W[i].t}</p>${W[i].p?`<p>${PRC}</p>`:''}${OC[k]?`<div class="pvo"><span>Our community guidelines</span><h3>${OC[k][i-1][0]}</h3><p>${OC[k][i-1][1]}</p></div>`:''}${W.b?'':`<p>Homework: ${W[i].h}</p>`}</section>`).join('')}`;
 if(adm&&!who)return `<div class="w g"><header class="full" style="padding-top:8px;display:grid;gap:6px"><h1>${CN[k]}</h1><p>${UK(k)?'Beginner series':'Intermediate series'}, ${MO[k]}</p></header>${thm(k,1)}${four}${ed?'':`<section class="c full"><h2>Taking this class?</h2><p>${rqOn?'Request access, and your teacher opens it in your passport.':'Your teacher adds '+k+' to your passport.'}</p>${rqBtn()}</section>`}</div>`;
 if(!isOpen(k))return `<div class="w g"><section class="c door full"><h1>${who&&ed?LK+' ':''}${CN[k]}</h1><p>${UK(k)?'Beginner series':'Intermediate series'}, ${MO[k]}</p>${who&&ed?`<p>Locked for ${esc(ST.get(who).name)}. Unlock it once they’ve paid.</p>${ask==who+k?`<p style="font-weight:700">Has ${esc(ST.get(who).name)} paid for ${k}?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" data-ser="${k}">Yes, unlock ${k}</button><button class="gh" data-ask="">No, keep it locked</button></div>`:`<button class="go" data-ask="${who+k}">Unlock ${k}</button>`}`:`<p>This one isn’t in your passport yet. See what we’ll cover below.</p><p><b>Taking this class?</b> ${rqOn&&!ed?'Ask for it here. It opens on its own when your teacher says yes.</p>'+rqAsk(k):'Ask your teacher to add '+k+' to your passport. It opens here on its own.</p>'}`}</section>${thm(k,1)}${four}</div>`;
 if(W.b)return beg(n,w);
@@ -482,7 +482,7 @@ const beg=(n,w)=>{const nx=nextUp(n,0,0,'class'),done=MS[ser].filter(m=>got(S,m)
 ${nx&&!(who&&ed)?`<button class="nx" ${nx[4]?`data-wk="${nx[4]}"`:`data-sec="class" data-to="${esc(nx[2])}"`}><span>${nx[4]?'Week '+n+' is done':'Up next'}</span><b>${esc(nx[1])}</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>`:''}</section>
 <div id="scs" hidden><button aria-pressed="true" tabindex="-1"></button></div><div class="full g pnl">${nt?tnote(n):''}${prl(n,w)}${thm(ser,0)}
 <section class="full mvl"><h2>${w.p?'How do they feel now?':'How did it feel?'}</h2>${lvS(n)}${w.m.map(m=>`<div class="mv b1"><div><h3>${esc(M[m][0])}</h3>${M[m][1]?`<p class="s">${M[m][1]}</p>`:''}</div><div class="ch seg" role="group" aria-label="How ${esc(M[m][0])} feels">${R.map((q,i)=>`<button data-rate="${n+m}" data-v="${i}" aria-pressed="${S.rate[n+m]===i}">${q}</button>`).join('')}</div></div>`).join('')}</section>
-<section class="c full occ"><p class="ocl">Our community</p><h2>${OC[ser][n-1][0]}</h2><p>${OC[ser][n-1][1]}</p></section>
+<section class="c full occ"><p class="ocl">Our community guidelines</p><h2>${OC[ser][n-1][0]}</h2><p>${OC[ser][n-1][1]}</p></section>
 <section class="c full"><h2>${w.p?'Things to practice':w.s.length>1?'Before next class':'One small thing before next class'}</h2>${w.s.map((t,i)=>ck(n+'h'+i,t)).join('')}${spL(spS('urban kiz'),'Find an Urban Kiz song')}</section>
 <section class="c full">${inp('win'+n,'My win tonight','One short line')}</section>
 ${n==1&&ser=='101'?'<section class="c full"><h2>Where Urban Kiz comes from</h2><button class="go" data-go="history">Read the story</button></section>':''}
