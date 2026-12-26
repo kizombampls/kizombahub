@@ -35,5 +35,7 @@ if(s=='on')return h+`<p>They’re on for this phone. You’ll hear from us when 
 if(s=='blocked')return h+`<p>They’re blocked for this site. To get them, open your phone’s settings and allow notifications for Kizomba.</p></section>`;
 if(s=='home')return h+`<p>Get a heads-up when you have new feedback, stamps or classes.</p><details><summary>How to turn them on</summary><p>On an iPhone, add your passport to your Home Screen first:</p><ol class="pso"><li>Tap <b>Share</b> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Kizomba</b> from your Home Screen.</li><li>Go to <b>Passport</b> and tap <b>Turn on notifications</b>.</li></ol><p class="s">If it asks for your link, paste the one your teacher sent you.</p></details></section>`;
 return h+`<p>Get a heads-up when you have new feedback, a new stamp, a new class or a message from the studio.</p><button class="go" data-pson>Turn on notifications</button></section>`}};
+const seenAll=()=>{if(document.hidden)return;try{navigator.clearAppBadge?.()?.catch(()=>{});window.caches?.delete('kz-badge').catch(()=>{})}catch{}};
+if(P.on()){seenAll();document.addEventListener('visibilitychange',seenAll)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden?wait.size:again.length)P.flush()});
 })();
