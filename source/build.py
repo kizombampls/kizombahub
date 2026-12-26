@@ -99,6 +99,7 @@ r("if(y){bump(y,x.want);queue(x.key)}say(d.rqn?","if(y){bump(y,x.want);queue(x.k
 r("say(v.t?'Posted. Students see it on Home.':'Message taken down.')","say(v.t?'Posted. Students see it on Home.':'Message taken down.');if(v.t)KZP.news([...ST.keys()],v.t).then(q=>{if(q?.sent)say('Posted, and '+q.sent+(q.sent==1?' phone was notified.':' phones were notified.'))}).catch(()=>{})")
 r("${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2>","${ed?'':(KZP.state(MY)=='on'?KZP.card(MY):'')+`<section class=\"c full\"><h2>Keep it handy</h2>")
 r("student(){return `<div class=\"w g\">${unB()}${asB(pass)}${visas()}","student(){return `<div class=\"w g\">${unB()}${asB(pass)}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY)}")
+r("for every student with a passport, for 2 weeks.</p>","for every student with a passport, for 2 weeks.${KZP.on()?' It also pops up on the phone of everyone who turned on notifications.':''}</p>")
 r("let mt;const say=t=>{","KZP.tell(t=>say(t));let mt;const say=t=>{")
 r("""<section class="c"><h2>Classes unlocked</h2>""","""${KZP.tcard(who)}<section class="c"><h2>Classes unlocked</h2>""")
 r("else if('gin' in d){","else if('pst' in d){b.disabled=true;KZP.test(d.pst).then(say).catch(()=>say('That didn’t send. Check your internet, then try again.')).finally(()=>b.disabled=false)}\nelse if('gin' in d){")
