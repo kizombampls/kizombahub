@@ -33,7 +33,8 @@ async pushSave(key,t){await anon();await F.setDoc(D(`students/${key}/push/${awai
 async pushDrop(key,t){await F.deleteDoc(D(`students/${key}/push/${await tid(t)}`))},
 async pushToks(key){const q=await F.getDocs(F.collection(db,`students/${key}/push`));return q.docs.map(x=>x.data().tok).filter(t=>typeof t=='string'&&t.length>20)},
 /* The sending script checks this sign-in against the same teacher list before it sends anything. */
-async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
+pushWarm(){auth.currentUser?.getIdToken().catch(()=>{})},
+async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:l.length<60,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
 /* Asking for access. A request opens nothing until a teacher approves it. */
 async ask(v){const u=await anon();await F.setDoc(D('requests/'+u.uid),{...copy(v),t:F.serverTimestamp()})},
 async watchAsk(fn){try{const u=await anon();return F.onSnapshot(D('requests/'+u.uid),x=>{if(x.exists())fn(x.data());else if(!x.metadata.fromCache)fn(null)},()=>{})}catch{return()=>{}}},
