@@ -17,7 +17,7 @@ async keep(key){const v=get();if(!P.on()||!v||!can()||Notification.permission!='
 saved(id,b,m){if(!P.on()||!b)return;const parts=x=>[x.S||{},...['101','102','103','202','203'].map(k=>x.S?.['s'+k]||{})],B=parts(b),M=parts(m);let f=0,s=0;
 M.forEach((q,i)=>{const o=B[i];for(const[k,v]of Object.entries(q.txt||{}))if(/^(tg|tw|ans)\d$/.test(k)&&String(v).trim()&&v!==o.txt?.[k])f=1;for(const k of Object.keys(q.stamp||{}))if(!o.stamp?.[k])s++;for(const k of Object.keys(o.stamp||{}))if(!q.stamp?.[k])s--});
 const c=m.series.filter(k=>!b.series.includes(k)),g=b.series.filter(k=>!m.series.includes(k));if(!f&&!s&&!c.length&&!g.length)return;
-const w=wait.get(id)||{f:0,s:0,c:new Set(),t:KZ.pushToks(id).catch(()=>[])};w.f|=f;w.s+=s;c.forEach(k=>w.c.add(k));g.forEach(k=>w.c.delete(k));wait.set(id,w);KZ.pushWarm();clearTimeout(tm);if(document.hidden)P.flush();else tm=setTimeout(P.flush,4000)},
+const w=wait.get(id)||{f:0,s:0,c:new Set(),t:KZ.pushToks(id).catch(()=>[])};w.f|=f;w.s+=s;c.forEach(k=>w.c.add(k));g.forEach(k=>w.c.delete(k));wait.set(id,w);KZ.pushWarm();clearTimeout(tm);if(document.hidden)P.flush();else tm=setTimeout(P.flush,/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)?12000:4000)},
 opened(id,want){P.saved(id,{series:[],S:{}},{series:want,S:{}})},
 async flush(){clearTimeout(tm);const l=[...wait];wait.clear();const out=again.splice(0);for(const[id,w]of l){const c=[...w.c].map(k=>(k[0]=='1'?'Urban Kiz ':'Kizomba ')+k),a=[w.f?'new feedback':'',w.s>0?(w.s==1?'a new stamp':w.s+' new stamps'):''].filter(Boolean),
 body=[a.length?'You have '+a.join(' and ')+' in your passport.':'',c.length?c.join(' and ')+(c.length==1?' is':' are')+' open in your passport.':''].filter(Boolean).join(' ');if(body)for(const t of await w.t)out.push({id,t,body,tag:'passport'})}
@@ -35,7 +35,7 @@ if(s=='on')return h+`<p>They’re on for this phone. You’ll hear from us when 
 if(s=='blocked')return h+`<p>They’re blocked for this site. To get them, open your phone’s settings and allow notifications for Kizomba.</p></section>`;
 if(s=='home')return h+`<p>Get a heads-up when you have new feedback, stamps or classes.</p><details><summary>How to turn them on</summary><p>On an iPhone, add your passport to your Home Screen first:</p><ol class="pso"><li>Tap <b>Share</b> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Kizomba</b> from your Home Screen.</li><li>Go to <b>Passport</b> and tap <b>Turn on notifications</b>.</li></ol><p class="s">If it asks for your link, paste the one your teacher sent you.</p></details></section>`;
 return h+`<p>Get a heads-up when you have new feedback, a new stamp, a new class or a message from the studio.</p><button class="go" data-pson>Turn on notifications</button></section>`}};
-const seenAll=()=>{if(document.hidden)return;try{navigator.clearAppBadge?.()?.catch(()=>{});window.caches?.delete('kz-badge').catch(()=>{})}catch{}};
+const seenAll=()=>{try{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});navigator.clearAppBadge?.()?.catch(()=>{});window.caches?.delete('kz-badge').catch(()=>{})}catch{}};
 if(P.on()){seenAll();document.addEventListener('visibilitychange',seenAll)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden?wait.size:again.length)P.flush()});
 })();
