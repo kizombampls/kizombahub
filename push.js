@@ -6,13 +6,14 @@ let lib;const load=()=>lib??=new Promise((ok,no)=>{const s=document.createElemen
 const ready=async()=>{const L=await load();await nav.serviceWorker.register('sw.js');const reg=await nav.serviceWorker.ready;lib.m??=L.getMessaging(L.initializeApp(C,'push'));return{L,m:lib.m,reg}};
 const token=async()=>{const{L,m,reg}=await ready();return L.getToken(m,{vapidKey:C.vapid,serviceWorkerRegistration:reg})};
 const wait=new Map(),seen=new Map(),again=[];let tm,tell;
-const P=window.KZP={on:()=>!!(C.push&&C.vapid),
+const T=k=>k=='teach',save=(k,t)=>T(k)?KZ.teachJoin(t,true):KZ.pushSave(k,t);let go;
+const P=window.KZP={app,on:()=>!!(C.push&&C.vapid),
 state(key){if(!P.on())return'';if(!can())return ios&&!app()?'home':'no';if(Notification.permission=='denied')return'blocked';const v=get();return Notification.permission=='granted'&&v&&v.key==key?'on':'off'},
 /* The permission question has to come straight from the tap, before anything else loads. */
-async turnOn(key){const p=await Notification.requestPermission();if(p!='granted')return p;const t=await token();await KZ.pushSave(key,t);put({key,t,d:Date.now()});return'on'},
-async turnOff(){const v=get();put(null);if(!v)return;await KZ.pushDrop(v.key,v.t).catch(()=>{});try{const{L,m}=await ready();await L.deleteToken(m)}catch{}},
+async turnOn(key){const p=await Notification.requestPermission();if(p!='granted')return p;const t=await token();await save(key,t);put({key,t,d:Date.now()});return'on'},
+async turnOff(){const v=get();put(null);if(!v)return;await(T(v.key)?KZ.teachJoin(v.t,false):KZ.pushDrop(v.key,v.t)).catch(()=>{});try{const{L,m}=await ready();await L.deleteToken(m)}catch{}},
 /* Phones get a new address now and then, so check once a day, or when the passport link changes. */
-async keep(key){const v=get();if(!P.on()||!v||!can()||Notification.permission!='granted'||v.key==key&&Date.now()-v.d<864e5)return;try{const t=await token();await KZ.pushSave(key,t);if(v.t!=t&&v.key==key)KZ.pushDrop(key,v.t).catch(()=>{});put({key,t,d:Date.now()})}catch{}},
+async keep(key){const v=get();if(!P.on()||!v||T(v.key)!=T(key)||!can()||Notification.permission!='granted'||v.key==key&&Date.now()-v.d<864e5)return;try{const t=await token();await save(key,t);if(v.t!=t&&!T(key)&&v.key==key)KZ.pushDrop(key,v.t).catch(()=>{});put({key,t,d:Date.now()})}catch{}},
 /* Teacher side: compare what was saved with what was there, then wait a few seconds so several changes make one notification. */
 saved(id,b,m){if(!P.on()||!b)return;const parts=x=>[x.S||{},...['101','102','103','202','203'].map(k=>x.S?.['s'+k]||{})],B=parts(b),M=parts(m);let f=0,s=0;
 M.forEach((q,i)=>{const o=B[i];for(const[k,v]of Object.entries(q.txt||{}))if(/^(tg|tw|ans)\d$/.test(k)&&String(v).trim()&&v!==o.txt?.[k])f=1;for(const k of Object.keys(q.stamp||{}))if(!o.stamp?.[k])s++;for(const k of Object.keys(o.stamp||{}))if(!q.stamp?.[k])s--});
@@ -29,6 +30,15 @@ tcard(id){if(!P.on())return'';if(!(Date.now()-(seen.get(id)?.d||0)<8000)){const 
 tin(id){const n=seen.get(id)?.n;return n>0?`<p>On for ${n==1?'1 phone':n+' phones'}.</p><button class="gh" data-pst="${id}">Send a test</button>`:`<p>${n===0?'Not turned on yet. They turn them on in their passport.':n<0?'Can’t check right now.':'Checking…'}</p>`},
 tpaint(id){const e=document.getElementById('kzt');if(e?.dataset.kid==id)e.innerHTML=P.tin(id)},
 async test(id){const l=await KZ.pushToks(id);if(!l.length)return'Notifications aren’t turned on in this passport.';const q=await KZ.pushSend(l.map(t=>({id,t,body:'Test from your teacher. Notifications are working.',tag:'test'})));if(q.bad?.length)seen.delete(id);return P.said(q)},
+ask(v){return P.on()&&C.tpush?KZ.teachTell(v).catch(()=>{}):Promise.resolve()},
+onGo(f){go=f},
+/* A teacher's own card. It sits in the Inbox until it is on, then moves to Settings. */
+me(set){if(!C.tpush)return'';const s=P.state('teach');if(!s||(s=='on')!=!!set)return'';const h='<section class="c full" id="kzm"><h2>'+(set?'My notifications':'Get notified')+'</h2>';
+if(s=='on')return h+'<p>They’re on for this phone. You’ll hear when a student asks a question, wants feedback, or requests access.</p><button class="lk" data-psoff>Turn off</button></section>';
+if(s=='no')return h+'<p>This browser can’t show notifications.</p></section>';
+if(s=='blocked')return h+'<p>They’re blocked for this site. Open your phone’s settings and allow notifications for Kizomba.</p></section>';
+if(s=='home')return h+'<p>Know right away when a student asks a question. On an iPhone, add this page to your Home Screen first:</p><ol class="pso"><li>Tap <b>Share</b> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Kizomba</b> from your Home Screen and sign in.</li><li>Tap <b>Turn on notifications</b>.</li></ol></section>';
+return h+'<p>Know right away when a student asks a question, wants feedback, or requests access.</p><button class="go" data-pson="teach">Turn on notifications</button></section>'},
 async news(ids,text){if(!P.on())return null;const out=[];await Promise.all(ids.map(async id=>{for(const t of await KZ.pushToks(id).catch(()=>[]))out.push({id,t,body:text.slice(0,180),tag:'news'})}));return out.length?KZ.pushSend(out):{sent:0}},
 card(key){const s=P.state(key);if(!s||s=='no')return'';const h=`<section class="c full" id="kzp"><h2>Notifications</h2>`;
 if(s=='on')return h+`<p>They’re on for this phone. You’ll hear from us when you have new feedback, a new stamp, a new class or a message from the studio.</p><button class="lk" data-psoff>Turn off</button></section>`;
@@ -37,5 +47,6 @@ if(s=='home')return h+`<p>Get a heads-up when you have new feedback, stamps or c
 return h+`<p>Get a heads-up when you have new feedback, a new stamp, a new class or a message from the studio.</p><button class="go" data-pson>Turn on notifications</button></section>`}};
 const seenAll=()=>{try{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});navigator.clearAppBadge?.()?.catch(()=>{});window.caches?.delete('kz-badge').catch(()=>{})}catch{}};
 if(P.on()){seenAll();document.addEventListener('visibilitychange',seenAll)}
+nav.serviceWorker?.addEventListener('message',e=>{if(e.data?.go)go?.(e.data.go)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden?wait.size:again.length)P.flush()});
 })();

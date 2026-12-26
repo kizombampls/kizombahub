@@ -33,6 +33,10 @@ async pushSave(key,t){await anon();await F.setDoc(D(`students/${key}/push/${awai
 async pushDrop(key,t){await F.deleteDoc(D(`students/${key}/push/${await tid(t)}`))},
 async pushToks(key){const q=await F.getDocs(F.collection(db,`students/${key}/push`));return q.docs.map(x=>x.data().tok).filter(t=>typeof t=='string'&&t.length>20)},
 /* The sending script checks this sign-in against the same teacher list before it sends anything. */
+/* Teachers' phones are kept in the studio's own sending script, not here. */
+async teachPost(v,u){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await u.getIdToken(),...v})});return r.json()},
+async teachJoin(tok,on){const q=await KZ.teachPost({act:'join',tok,on},auth.currentUser);if(!q.ok)throw Error(q.error||'join')},
+async teachTell(v){return KZ.teachPost({act:'tell',...v},await anon())},
 pushWarm(){auth.currentUser?.getIdToken().catch(()=>{})},
 async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:l.length<60,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
 /* Asking for access. A request opens nothing until a teacher approves it. */
