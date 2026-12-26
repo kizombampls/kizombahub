@@ -30,8 +30,6 @@ cut("students(){return","\ngate()","""students(){return `<div class="w g"><secti
 r("${ed?'':'<section class=\"full\"><button class=\"lk\" data-out>Sign out</button></section>'}","${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2><p>Add this page to your Home Screen and it opens like an app. On iPhone, tap Share, then Add to Home Screen. On Android, tap the menu, then Add to Home screen.</p><p class=\"s\">Your link is private, so don’t share it. Your teachers can see everything in your passport.</p><button class=\"lk\" data-out>Remove my passport from this phone</button></section>`}")
 cut("<section class=\"c\"><h2>Student PIN</h2>","</section>","""<section class="c"><h2>Passport link</h2><p>This private link opens ${esc(x.name)}’s passport. Send it only to them, or let them scan the code.</p><div class="qr">${KZ.qr(plk(who))}</div><button class="go" data-lk="${who}">Send the link</button>${ask=='nl'?`<p><b>Make a new link?</b> The old one will stop working.</p><div style="display:flex;gap:10px"><button class="go" data-nl>Yes, new link</button><button class="gh" data-ask="">Keep it</button></div>`:'<button class="lk" data-ask="nl">Make a new link</button>'}</section>""",True)
 r("stamps, notes and PIN will be gone for good","stamps and notes will be gone for good")
-r("<span class=\"s\">PIN ${esc(x.pin)||'not set'}, week ${n},","<span class=\"s\">Week ${n},")
-r("${bar(a,b)}</button>${delH(id,x.name,'Delete')}</div>","${bar(a,b)}</button><div class=\"rcb\"><button class=\"lk\" data-lk=\"${id}\">Send link</button>${delH(id,x.name,'Delete')}</div></div>")
 s=s.replace("Find my name","Open my passport")
 s=s.replace("</style>",".svc{background:#fff1dc;border-color:#ffb85c}.svc .lk{padding-block:8px;justify-self:start}.qr svg{width:min(240px,100%);display:block;border-radius:12px}.rcb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 4px;flex-wrap:wrap}.rcb .lk{min-height:44px;margin:0}.rcb .dlq{padding:0;flex:1 1 100%}</style>",1)
 # tabs and routing
@@ -91,8 +89,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ed&&pubAt&&Date.now()-pubAt>3e5)getPub().then(()=>{if(cur()=='home'&&!typing()){const y=scrollY;draw();scrollTo(0,y)}}).catch(()=>{})});
 """+s[i:]
 r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
-r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
+r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Send each one their link.')")
 # notifications
+r("lkB=()=>''","lkB=id=>`<button class=\"go\" data-lk=\"${id}\">Send link</button>`")
 r("const tellT=()=>{};","const tellT=(kind,n)=>{const v={key:MY,k:ser,n:+n,kind};if(MY&&!ed)settle().then(()=>KZP.ask(v)).catch(()=>{})};KZP.onGo(g=>{if(g=='teach'&&ed){tt='inbox';leave();if(cur()=='teach')draw(true);else nav2('teach')}else if(g=='student'&&MY&&!ed)nav2('student')});")
 r("await KZ.ask(v);setRq(v);","await KZ.ask(v);KZP.ask({kind:'r'});setRq(v);")
 r('<meta name="robots" content="noindex">','<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest">')
