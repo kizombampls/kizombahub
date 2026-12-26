@@ -9,7 +9,7 @@ def cut(a,z,b,incl=False):
     global s
     assert s.count(a)==1,(s.count(a),a[:80]); i=s.index(a); j=s.index(z,i+len(a))+(len(z) if incl else 0); s=s[:i]+b+s[j:]
 cut('<meta name="claude:search"','\n','<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png"><link rel="icon" href="logo-icon.png">')
-r("<script>\n{\n","<script src=\"firebase-bundle.js\"></script>\n<script src=\"config.js\"></script>\n<script src=\"backend.js\"></script>\n<script>\n{\n")
+r("<script>\n{\n","<script src=\"firebase-bundle.js\"></script>\n<script src=\"config.js\"></script>\n<script src=\"backend.js\"></script>\n<script src=\"push.js\"></script>\n<script>\n{\n")
 s=re.sub(r"location\.hash=('[a-z]+'|d\.go|d\.nt\.split\('-'\)\[0\])",r"nav2(\1)",s)
 r("const cur=()=>","const cur=()=>") if False else None
 r("cur=()=>{const h=location.hash.slice(1);","MYK=K+'-key',nav2=h=>{location.hash=h+(MY&&!ed?'~'+MY:'')},hkey=()=>{const m=location.hash.match(/~([A-Za-z0-9]{20,40})$/);return m?m[1]:''},cur=()=>{let h=location.hash.slice(1).split('~')[0];if(h=='p')h='student';")
@@ -92,11 +92,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ed&&pubA
 """+s[i:]
 r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Now send each one their link.')")
+# notifications
+r('<meta name="robots" content="noindex">','<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest">')
+r("await ref.set(cp(m));BASE.set(id,cp(m));","await ref.set(cp(m));if(ed)KZP.saved(id,b,m);BASE.set(id,cp(m));")
+r("if(y){bump(y,x.want);queue(x.key)}say(d.rqn?","if(y){bump(y,x.want);queue(x.key);KZP.opened(x.key,x.want)}say(d.rqn?")
+r("say(v.t?'Posted. Students see it on Home.':'Message taken down.')","say(v.t?'Posted. Students see it on Home.':'Message taken down.');if(v.t)KZP.news([...ST.keys()],v.t).then(q=>{if(q?.sent)say('Posted, and '+q.sent+(q.sent==1?' phone was notified.':' phones were notified.'))}).catch(()=>{})")
+r("${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2>","${ed?'':(KZP.state(MY)=='on'?KZP.card(MY):'')+`<section class=\"c full\"><h2>Keep it handy</h2>")
+r("student(){return `<div class=\"w g\">${unB()}${asB(pass)}${visas()}","student(){return `<div class=\"w g\">${unB()}${asB(pass)}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY)}")
+r("else if('gin' in d){","""else if('pson' in d){b.disabled=true;KZP.turnOn(MY).then(v=>{const y=scrollY;draw();scrollTo(0,y);say(v=='on'?'Notifications are on.':v=='denied'?'Your phone blocked them. You can allow them in settings.':'Notifications are still off.')}).catch(()=>{b.disabled=false;say('That didn’t work. Check your internet, then try again.')})}
+else if('psoff' in d){b.disabled=true;KZP.turnOff().finally(()=>{const y=scrollY;draw();scrollTo(0,y);say('Notifications are off.')})}
+else if('gin' in d){""")
+r("else if('out' in d){try{","else if('out' in d){KZP.turnOff();try{")
+r("if(who)setS(ser);loadCF();","if(first)KZP.keep(k);if(who)setS(ser);loadCF();")
+r("<h2>What we don’t do</h2>","${KZP.on()?'<h2>Notifications</h2><p>If you turn on notifications, we save a code for your phone so we can send them. You can turn them off any time in your passport.</p>':''}<h2>What we don’t do</h2>")
+r('.gdl h2{','.pso{margin:6px 0;padding-left:22px;display:grid;gap:8px;line-height:1.5}.gdl h2{')
 for bad in("window.claude","claude"):
     assert bad not in s,bad
 r("let rqOn=false,","let rqOn=true,")
 import hashlib,os
-for f in('firebase-bundle.js','config.js','backend.js','logo-icon.png'):  # new address whenever a file changes, so phones never mix old and new
+for f in('firebase-bundle.js','config.js','backend.js','push.js','logo-icon.png'):  # new address whenever a file changes, so phones never mix old and new
     s=s.replace('="'+f+'"','="'+f+'?v='+hashlib.sha256(open(os.path.join(OUT,f),'rb').read()).hexdigest()[:8]+'"')
 # only this site's own code may run; code hidden in saved data is refused by the browser
 import base64,re

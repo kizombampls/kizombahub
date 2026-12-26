@@ -4,6 +4,8 @@ const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.nam
 const snap=(id,data,cache)=>({id,exists:!!data,data:()=>data,metadata:{fromCache:!!cache}});
 const newKey=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(24));return[...b].map(n=>a[n%a.length]).join('')};
 let teacher=false;
+/* Phones that turned on notifications. Each one is kept under the passport it belongs to. */
+const tid=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join(''),dropToks=async id=>{if(!window.KZ_CONFIG.push)return;try{const q=await F.getDocs(F.collection(db,`students/${id}/push`));for(const x of q.docs)await F.deleteDoc(D(`students/${id}/push/${x.id}`))}catch{}};
 const stu=/^students\/([A-Za-z0-9]+)$/;
 const store={
 doc:p=>{const m=p.match(stu);return{
@@ -11,7 +13,7 @@ async get(){const q=await F.getDoc(D(p));if(!q.exists())return snap(p.split('/')
 async set(v){v=copy(v);if(m){const b=F.writeBatch(db);if(teacher){b.set(D(p),PUB(v));b.set(D('private/'+m[1]),PRV(v))}else b.update(D(p),{name:v.name,S:v.S});return b.commit()}
 if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;if(v.du!=null)o.du=v.du;b.set(D(p),o);for(const k of['101','102','103','201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||'',v:v.sv||''});return b.commit()}
 return F.setDoc(D(p),v)},
-async delete(){if(m){const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
+async delete(){if(m){await dropToks(m[1]);const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
 collection:c=>({doc:()=>({id:newKey()}),
 async get(){const q=await F.getDocs(F.collection(db,c));return{docs:q.docs.map(x=>snap(x.id,x.data()))}},
 onSnapshot(ok,no){let A=null,B=null;const go=()=>{if(A&&B)ok({metadata:{fromCache:A.metadata.fromCache},docs:A.docs.map(x=>snap(x.id,{...x.data(),...(B.get(x.id)||{})}))})};
@@ -26,7 +28,12 @@ async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()
 /* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
 async stamp(key,k,m,date,pin){const b=F.writeBatch(db);if(pin)b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
 async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
-async move(key,v){const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
+async move(key,v){await dropToks(key);const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
+async pushSave(key,t){await anon();await F.setDoc(D(`students/${key}/push/${await tid(t)}`),{tok:t,t:F.serverTimestamp()})},
+async pushDrop(key,t){await F.deleteDoc(D(`students/${key}/push/${await tid(t)}`))},
+async pushToks(key){const q=await F.getDocs(F.collection(db,`students/${key}/push`));return q.docs.map(x=>x.data().tok).filter(t=>typeof t=='string'&&t.length>20)},
+/* The sending script checks this sign-in against the same teacher list before it sends anything. */
+async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
 /* Asking for access. A request opens nothing until a teacher approves it. */
 async ask(v){const u=await anon();await F.setDoc(D('requests/'+u.uid),{...copy(v),t:F.serverTimestamp()})},
 async watchAsk(fn){try{const u=await anon();return F.onSnapshot(D('requests/'+u.uid),x=>{if(x.exists())fn(x.data());else if(!x.metadata.fromCache)fn(null)},()=>{})}catch{return()=>{}}},
