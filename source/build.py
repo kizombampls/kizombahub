@@ -91,7 +91,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ed&&pubA
 r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Send each one their link.')")
 # notifications
-r("const putMv=()=>{};","const putMv=()=>{if(!ed||!vidIn||dbs!='ok')return;for(const[id,x]of ST){const o={};for(const k of[...x.series].sort())for(const m of mvK(k))if(vids[m])o[m]=vids[m];const v=Object.keys(o).length?JSON.stringify(o):'';if((x.S.mv||'')!==v){x.S.mv=v;queue(id)}}};")
+r("const putMv=()=>{};","const putMv=()=>{if(!ed||!vidIn||dbs!='ok')return;for(const[id,x]of ST){const o={};for(const k of[...x.series].sort())for(const m of mvK(k)){const u=mvG(vids,m,k);if(u)o[mvI(m,k)]=u}const v=Object.keys(o).length?JSON.stringify(o):'';if((x.S.mv||'')!==v){x.S.mv=v;queue(id)}}};")
 i=s.index('<section class="c full"><h2>Teacher PIN</h2>');j=s.index('</section>',i)+10;s=s[:i]+s[j:]
 r("lkB=()=>''","lkB=id=>`<button class=\"go\" data-lk=\"${id}\">Send link</button>`")
 r("const tellT=()=>{};","const tellT=(kind,n)=>{const v={key:MY,k:ser,n:+n,kind};if(MY&&!ed)settle().then(()=>KZP.ask(v)).catch(()=>{})};KZP.onGo(g=>{if(g=='teach'&&ed){tt='inbox';leave();if(cur()=='teach')draw(true);else nav2('teach')}else if(g=='student'&&MY&&!ed)nav2('student')});")
