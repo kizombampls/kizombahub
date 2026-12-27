@@ -91,6 +91,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ed&&pubA
 r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Send each one their link.')")
 # notifications
+i=s.index('<section class="c full"><h2>Teacher PIN</h2>');j=s.index('</section>',i)+10;s=s[:i]+s[j:]
 r("lkB=()=>''","lkB=id=>`<button class=\"go\" data-lk=\"${id}\">Send link</button>`")
 r("const tellT=()=>{};","const tellT=(kind,n)=>{const v={key:MY,k:ser,n:+n,kind};if(MY&&!ed)settle().then(()=>KZP.ask(v)).catch(()=>{})};KZP.onGo(g=>{if(g=='teach'&&ed){tt='inbox';leave();if(cur()=='teach')draw(true);else nav2('teach')}else if(g=='student'&&MY&&!ed)nav2('student')});")
 r("await KZ.ask(v);setRq(v);","await KZ.ask(v);KZP.ask({kind:'r'});setRq(v);")
