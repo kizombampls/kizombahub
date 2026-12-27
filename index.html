@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cxwfXkO4P/9LZtVOvjuYxcpPiRf+PWxITNqnWXn6/5I=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-XD+JASQmPEkuNAmUMQU8KVihOrjYSj9E9pimfP0MxMU=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Kizomba Mpls student hub</title>
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png?v=095076cf"><link rel="icon" href="logo-icon.png?v=095076cf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -499,8 +499,9 @@ vB=m=>vU(m)?`<button class="wch" data-wv="${m}" aria-expanded="false" aria-contr
 tVd=()=>{if(!window.KZ||!vidIn)return'';vdK=cnK;const L=mvK(vdK),c=L.filter(m=>mvG(vids,m,vdK)).length,a=(u,t,k)=>web(u)?`<a class="gh" href="${esc(web(u))}" target="_blank" rel="noopener">${t}</a>`:`<p class="s">${k} link isn’t added yet. Add it under Folder links.</p>`;return `<section class="c full vdc"><button class="vdo" data-vdo aria-expanded="${vdO}"><span><b>Move videos</b><span class="s">${c} of ${L.length} added for ${vdK}</span></span><i aria-hidden="true">›</i></button>${vdO?`<details class="vhw" ${c?'':'open'}><summary>How to make a move video</summary><ol>
 <li><b>Film it.</b> Hold your phone upright. One move, 20 to 40 seconds. Stand back so your feet stay above the bottom quarter of the screen.</li>
 <li><b>Get the overlay.</b> Open the overlays folder and save the one with your move’s name. Kizomba and Urban Kiz each have their own. Don’t screenshot it.${a(vlk.ov,'Open the overlays','The overlays')}</li>
-<li><b>Put them together in CapCut.</b> Start a 9:16 project with your video. Tap Overlay, then Add overlay, and pick the PNG. Stretch it to fill the screen and drag it to last the whole video. Then export.</li>
-<li><b>Upload it.</b> Add your finished video to the videos folder. A new video can take a few minutes before it plays.${a(vlk.up,'Open the videos folder','The videos folder')}</li>
+<li><b>Put them together in CapCut.</b> Start a 9:16 project with your video. Tap Overlay, then Add overlay, and pick the PNG. Stretch it to fill the screen and drag it to last the whole video. Then save it to your phone.</li>
+<li><b>Cut off the CapCut ending.</b> Open the video in your Photos and tap Edit. Drag the right end in until the CapCut logo is gone, then save.</li>
+<li><b>Upload it.</b> Add your trimmed video to the videos folder. A new video can take a few minutes before it plays.${a(vlk.up,'Open the videos folder','The videos folder')}</li>
 <li><b>Paste the link below.</b> In Drive, tap the three dots on your video, then Copy link. Paste it next to the move and tap Save videos.</li>
 <li><b>Check it.</b> Open a student in this class and tap Watch.</li></ol></details>
 ${L.map(m=>[mvI(m,vdK),m]).map(([i,m])=>`<label class="f" for="vd-${i}">${esc(M[m][0])}<input id="vd-${i}" type="text" inputmode="url" autocapitalize="off" autocomplete="off" data-vdm="${i}" value="${esc(vdD[i]??mvG(vids,m,vdK)??'')}" placeholder="Paste the video’s link"></label>`).join('')}<button class="go" style="justify-self:start" data-vds>Save videos</button>
