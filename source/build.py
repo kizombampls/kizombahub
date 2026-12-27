@@ -117,6 +117,15 @@ for bad in("window.claude","claude"):
     assert bad not in s,bad
 r("let rqOn=false,","let rqOn=true,")
 import hashlib,os
+# update check: an open page compares its own version with version.json. Back after 10+ minutes away with nothing half done, it refreshes itself; otherwise it shows a button.
+r("const putSv=()=>",r"""{const V=document.querySelector('meta[name="kz-v"]')?.content,at=location.pathname;let away=0,last=0,nw='',bz=false;
+const open=()=>typing()||dirty.size||[...document.querySelectorAll('main input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]),main textarea')].some(x=>x.value!==x.defaultValue)||[...document.querySelectorAll('video')].some(v=>!v.paused);
+const go=async()=>{if(dirty.size)flush();for(let i=0;i<20&&dirty.size;i++)await new Promise(k=>setTimeout(k,200));location.reload()};
+const pill=()=>{if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='Update ready. Tap to refresh';b.onclick=()=>{b.textContent='Updating…';b.disabled=true;go()};document.body.append(b)};
+const check=async auto=>{if(!V||bz||document.hidden||!auto&&Date.now()-last<6e4)return;bz=true;last=Date.now();try{if(!nw){const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==V){const t=await(await fetch(at+location.search,{cache:'reload'})).text();if(t.includes('name="kz-v" content="'+j.v+'"'))nw=j.v}}if(nw){if(auto&&!open()&&Date.now()-last<6e3)go();else pill()}}catch{}bz=false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else check(away&&Date.now()-away>6e5)});addEventListener('pageshow',e=>{if(e.persisted)check(false)});setInterval(()=>check(false),6e5);setTimeout(()=>check(false),5e3)}
+const putSv=()=>""")
+s=s.replace("</style>","#upd{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#ffb85c;color:#2a0824;border:0;border-radius:999px;padding:14px 24px;min-height:48px;font:700 16px/1.2 inherit;font-family:inherit;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.45)}</style>",1)
 for f in('firebase-bundle.js','config.js','backend.js','push.js','logo-icon.png'):  # new address whenever a file changes, so phones never mix old and new
     s=s.replace('="'+f+'"','="'+f+'?v='+hashlib.sha256(open(os.path.join(OUT,f),'rb').read()).hexdigest()[:8]+'"')
 # only this site's own code may run; code hidden in saved data is refused by the browser
@@ -124,4 +133,5 @@ import base64,re
 inl=re.findall(r'<script>(.*?)</script>',s,re.S);assert len(inl)==1,len(inl)
 csp="script-src 'self' 'sha256-"+base64.b64encode(hashlib.sha256(inl[0].encode()).digest()).decode()+"' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"
 s=s.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'">',1);assert csp in s
-open(OUT+'/index.html','w').write(s)
+ver=hashlib.sha256(s.encode()).hexdigest()[:10];s=s.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="kz-v" content="'+ver+'">',1)
+open(OUT+'/index.html','w').write(s);open(OUT+'/version.json','w').write(json.dumps({'v':ver}))
