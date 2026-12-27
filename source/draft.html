@@ -242,6 +242,15 @@ h2.sth{font-size:21px!important}.sth{display:flex;align-items:center;gap:10px;ma
 .tn h2:has(.tav),.frm{display:flex;align-items:center;gap:10px}.tav{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none}.frm .tav{width:32px;height:32px}
 .pfi{display:flex;align-items:center;gap:16px}.pfi>img,.pfi>i{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;background:rgba(255,255,255,.14)}.pfi>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}.pfi label{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}.pfi input{position:absolute;inset:0;opacity:0;cursor:pointer}.pfc .go{justify-self:start}
 .cnl{gap:6px}.cnl p{margin:0;white-space:pre-line}.cnl>div{display:flex;gap:20px}
+/* Class tiles: clear until unlocked, then tinted glass */
+#sub#sub button.shut:not([aria-current]){background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.18)!important;color:rgba(255,255,255,.72)!important}
+#sub#sub button.p101:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(74,160,232,.24)!important;border-color:rgba(74,160,232,.8)!important}
+#sub#sub button.p102:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(38,190,170,.24)!important;border-color:rgba(38,190,170,.8)!important}
+#sub#sub button.p103:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(112,144,255,.24)!important;border-color:rgba(112,144,255,.8)!important}
+#sub#sub button.p201:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(240,96,184,.24)!important;border-color:rgba(240,96,184,.8)!important}
+#sub#sub button.p202:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(176,112,240,.24)!important;border-color:rgba(176,112,240,.8)!important}
+#sub#sub button.p203:not(.shut):not([aria-current]){background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 46%),rgba(244,110,150,.24)!important;border-color:rgba(244,110,150,.8)!important}
+#sub#sub button[class*=" p"]:not(.shut):not([aria-current]),#sub#sub button[class^=p]:not(.shut):not([aria-current]){-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.22)!important}
 </style>
 </head>
 <body>
