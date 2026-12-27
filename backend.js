@@ -47,6 +47,9 @@ asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{co
 decline(id){return F.deleteDoc(D('requests/'+id))},
 async approve(x,v){const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit()},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
+uid(){return auth.currentUser?.uid||''},
+/* Notes teachers leave each other about a class. Kept with the teacher-only records. */
+classNotes(fn){return F.onSnapshot(F.collection(db,'teach'),q=>fn(q.docs.filter(x=>/^cn_[A-Za-z0-9]+$/.test(x.id)).map(x=>{const v=x.data();return{id:x.id,k:String(v.k||''),n:+v.n||1,t:String(v.t||''),by:String(v.by||''),nm:String(v.nm||''),d:+v.d||0}})),()=>{})},
 async signIn(){const p=new F.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await F.signInWithPopup(auth,p)},
 async signOut(){teacher=false;ready=null;await F.signOut(auth)},
 qr(t){const q=F.qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1z`;return`<svg viewBox="0 0 ${n+6} ${n+6}" role="img" aria-label="QR code for this passport" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}}})();
