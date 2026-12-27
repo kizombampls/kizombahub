@@ -1,6 +1,6 @@
 /* Kizomba Mpls hub: saving and sign-in for the website. No student information is stored in this file. */
 (()=>{const F=window.FB,app=F.initializeApp(window.KZ_CONFIG),auth=F.getAuth(app),db=F.getFirestore(app);
-const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||'',...(x.last?{last:x.last}:{})});
+const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||'',...(x.last?{last:x.last}:{}),...(x.email?{email:x.email}:{})});
 const snap=(id,data,cache)=>({id,exists:!!data,data:()=>data,metadata:{fromCache:!!cache}});
 const newKey=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(24));return[...b].map(n=>a[n%a.length]).join('')};
 let teacher=false;
@@ -37,6 +37,9 @@ async pushToks(key){const q=await F.getDocs(F.collection(db,`students/${key}/pus
 async teachPost(v,u){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await u.getIdToken(),...v})});return r.json()},
 async teachJoin(tok,on){const q=await KZ.teachPost({act:'join',tok,on},auth.currentUser);if(!q.ok)throw Error(q.error||'join')},
 async teachTell(v){return KZ.teachPost({act:'tell',...v},await anon())},
+/* The sending script looks up the email itself, so a link only ever goes to the address saved with that passport. */
+async mailLink(key){const q=await KZ.teachPost({act:'link',key},auth.currentUser);if(!q.ok)throw Error(q.error||'mail')},
+async lostLink(email){const q=await KZ.teachPost({act:'lost',email},await anon());if(!q.ok)throw Error(q.error||'mail')},
 pushWarm(){auth.currentUser?.getIdToken().catch(()=>{})},
 async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:l.length<60,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
 /* Asking for access. A request opens nothing until a teacher approves it. */
@@ -49,7 +52,7 @@ linkSent(id){const b=F.writeBatch(db);b.update(D('requests/'+id),{sent:true,cont
 /* Opened with the link on the phone that asked: the request is finished. */
 async gotLink(key){const u=await anon(),q=await F.getDoc(D('requests/'+u.uid));if(!q.exists()||q.data().ok!=key)return false;await F.deleteDoc(D('requests/'+u.uid));return true},
 decline(id){return F.deleteDoc(D('requests/'+id))},
-async approve(x,v){const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit()},
+async approve(x,v){let id='';const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=id=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit();return id},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
 uid(){return auth.currentUser?.uid||''},
 /* Notes teachers leave each other about a class. Kept with the teacher-only records. */
