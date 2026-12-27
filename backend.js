@@ -43,7 +43,11 @@ async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepa
 async ask(v){const u=await anon();await F.setDoc(D('requests/'+u.uid),{...copy(v),t:F.serverTimestamp()})},
 async watchAsk(fn){try{const u=await anon();return F.onSnapshot(D('requests/'+u.uid),x=>{if(x.exists())fn(x.data());else if(!x.metadata.fromCache)fn(null)},()=>{})}catch{return()=>{}}},
 async dropAsk(){const u=await anon();await F.deleteDoc(D('requests/'+u.uid))},
-asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{const v=x.data();return{id:x.id,name:String(v.name||''),contact:String(v.contact||''),want:(Array.isArray(v.want)?v.want:[]).filter(k=>/^(10|20)[123]$/.test(k)),key:/^[A-Za-z0-9]{20,40}$/.test(v.key||'')?v.key:'',ok:v.ok||''}}).filter(x=>x.name&&x.want.length)),()=>{})},
+asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{const v=x.data();return{id:x.id,name:String(v.name||''),contact:String(v.contact||''),want:(Array.isArray(v.want)?v.want:[]).filter(k=>/^(10|20)[123]$/.test(k)),key:/^[A-Za-z0-9]{20,40}$/.test(v.key||'')?v.key:'',ok:v.ok||'',sent:!!v.sent}}).filter(x=>x.name&&x.want.length)),()=>{})},
+/* Link sent: the phone or email isn't needed anymore, so it goes. */
+linkSent(id){const b=F.writeBatch(db);b.update(D('requests/'+id),{sent:true,contact:''});return b.commit()},
+/* Opened with the link on the phone that asked: the request is finished. */
+async gotLink(key){const u=await anon(),q=await F.getDoc(D('requests/'+u.uid));if(!q.exists()||q.data().ok!=key)return false;await F.deleteDoc(D('requests/'+u.uid));return true},
 decline(id){return F.deleteDoc(D('requests/'+id))},
 async approve(x,v){const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit()},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
