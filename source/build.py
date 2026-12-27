@@ -67,17 +67,17 @@ r("codes=t;pub=o;say('Saved.')","codes=t;pub=o;svOk=t.sv;putSv();say('Saved.')")
 # start-up
 i=s.index("setTimeout(()=>{slow=true;"); j=s.index("(async()=>{try{for(const n of[1,2,3,4,2021",i)
 s=s[:i]+"""const typing=()=>!!document.querySelector('.pl iframe')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');adm=true;store=KZ.store;let cnS=null;slow=true;let stopT=null;
-const putSv=()=>{if(!ed||!codesIn||dbs!='ok')return;const v=savedSv();for(const[id,x]of ST)if((x.S.sv||'')!==v){x.S.sv=v;queue(id)}},lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student'||goN=='student');else if(myRq()&&!myRq().key)watchRq()}draw(true);
+const putSv=()=>{if(!ed||!codesIn||dbs!='ok')return;const v=savedSv();for(const[id,x]of ST)if((x.S.sv||'')!==v){x.S.sv=v;queue(id)}putMv()},lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student'||goN=='student');else if(myRq()&&!myRq().key)watchRq()}draw(true);
 KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t on the teacher list.');if(why=='offline')say('Can’t check your account. Check your internet, then try again.');
-if(!yes){if(!ed)return;ed=false;TU='';pfD=null;cnS?.();cnS=null;cns=[];stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
-if(ed)return;ed=true;TU=KZ.uid();pfD=null;cnS?.();cnS=KZ.classNotes(l=>{cns=l;if(ed&&tt=='notes'&&cur()=='teach'&&!typing())kpY()});KZP.by(()=>myN());KZP.keep('teach');if(goN=='teach'||KZP.app()&&cur()=='home'){tt='inbox';nav2('teach')}stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
+if(!yes){if(!ed)return;ed=false;TU='';pfD=null;vids={};vidIn=false;vdD={};cnS?.();cnS=null;cns=[];stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
+if(ed)return;ed=true;TU=KZ.uid();pfD=null;cnS?.();cnS=KZ.classNotes((l,v)=>{cns=l;const w=!vidIn||!jq(v,vids);vids=v;vidIn=true;if(w)putMv();if(ed&&(tt=='notes'||tt=='settings'&&w)&&cur()=='teach'&&!typing())kpY()});KZP.by(()=>myN());KZP.keep('teach');if(goN=='teach'||KZP.app()&&cur()=='home'){tt='inbox';nav2('teach')}stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
 store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!codes.sv)codes.sv=SR.map(k=>codes[k]?.f).find(Boolean)||'';KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
 KZ.asks(l=>{rqs=l;if(!rqOn){rqOn=true;store.doc('open/rq').set({on:true}).catch(()=>{})}if(ed&&!typing()){const y=scrollY;draw();scrollTo(0,y)}});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
-putSv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
+putSv();putMv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
 if(cur()=='teach')draw(true);else if(['home','history','watch'].includes(cur())){const y=scrollY;draw();scrollTo(0,y)}else nav2('teach')});
 """+s[j:]
 # opening the site always starts on Home; a private link still opens its passport, and a refresh stays put
@@ -91,6 +91,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ed&&pubA
 r("addEventListener('hashchange',()=>{","addEventListener('hashchange',()=>{offP();")
 r("say(a.length+(a.length==1?' student added.':' students added.'))","say(a.length+(a.length==1?' student added.':' students added.')+' Send each one their link.')")
 # notifications
+r("const putMv=()=>{};","const putMv=()=>{if(!ed||!vidIn||dbs!='ok')return;for(const[id,x]of ST){const o={};for(const k of[...x.series].sort())for(const m of mvK(k))if(vids[m])o[m]=vids[m];const v=Object.keys(o).length?JSON.stringify(o):'';if((x.S.mv||'')!==v){x.S.mv=v;queue(id)}}};")
 i=s.index('<section class="c full"><h2>Teacher PIN</h2>');j=s.index('</section>',i)+10;s=s[:i]+s[j:]
 r("lkB=()=>''","lkB=id=>`<button class=\"go\" data-lk=\"${id}\">Send link</button>`")
 r("const tellT=()=>{};","const tellT=(kind,n)=>{const v={key:MY,k:ser,n:+n,kind};if(MY&&!ed)settle().then(()=>KZP.ask(v)).catch(()=>{})};KZP.onGo(g=>{if(g=='teach'&&ed){tt='inbox';leave();if(cur()=='teach')draw(true);else nav2('teach')}else if(g=='student'&&MY&&!ed)nav2('student')});")
