@@ -70,6 +70,8 @@ service cloud.firestore {
         && getAfter(/databases/$(db)/documents/students/$(id)).data.series == [];
     }
     match /teach/{id} { allow read, write: if teacher(); }
+    /* Classes left. A student's phone can read the one that belongs to its own link, and only teachers can change it. */
+    match /pass/{id} { allow get: if request.auth != null; allow list, write: if teacher(); }
     match /open/{id} { allow read: if true; allow write: if teacher(); }
     match /requests/{uid} {
       allow get, delete: if teacher() || (request.auth != null && request.auth.uid == uid);

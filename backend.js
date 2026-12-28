@@ -13,7 +13,7 @@ async get(){const q=await F.getDoc(D(p));if(!q.exists())return snap(p.split('/')
 async set(v){v=copy(v);if(m){const b=F.writeBatch(db);if(teacher){b.set(D(p),PUB(v));b.set(D('private/'+m[1]),PRV(v))}else b.update(D(p),{name:v.name,S:v.S});return b.commit()}
 if(p=='open/series'){const b=F.writeBatch(db),o={pl:v.pl||''};if(v.dn!=null)o.dn=v.dn;if(v.du!=null)o.du=v.du;b.set(D(p),o);for(const k of['101','102','103','201','202','203'])b.set(D('classes/'+k),{f:v[k]?.f||'',v:v.sv||''});return b.commit()}
 return F.setDoc(D(p),v)},
-async delete(){if(m){await dropToks(m[1]);const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
+async delete(){if(m){await dropToks(m[1]);await F.deleteDoc(D('pass/'+m[1])).catch(()=>{});const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
 collection:c=>({doc:()=>({id:newKey()}),
 async get(){const q=await F.getDocs(F.collection(db,c));return{docs:q.docs.map(x=>snap(x.id,x.data()))}},
 onSnapshot(ok,no){let A=null,B=null;const go=()=>{if(A&&B)ok({metadata:{fromCache:A.metadata.fromCache},docs:A.docs.map(x=>snap(x.id,{...x.data(),...(B.get(x.id)||{})}))})};
@@ -28,7 +28,7 @@ async classLink(k){try{const q=await F.getDoc(D('classes/'+k));return q.exists()
 /* The database itself checks the teacher PIN and class code. Neither one is ever sent to a student's phone. */
 async stamp(key,k,m,date,pin){const b=F.writeBatch(db);if(pin)b.set(D(`students/${key}/proof/stamp`),{pin,t:F.serverTimestamp()});b.update(D('students/'+key),{[(k=='201'?'S.':`S.s${k}.`)+'stamp.'+m]:date});await b.commit()},
 async unlock(key,k,code){const b=F.writeBatch(db);b.set(D(`students/${key}/proof/code`),{code,k,t:F.serverTimestamp()});b.update(D('students/'+key),{series:F.arrayUnion(k)});await b.commit()},
-async move(key,v){await dropToks(key);const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();return n},
+async move(key,v){await dropToks(key);const n=newKey(),b=F.writeBatch(db);v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.delete(D('students/'+key));b.delete(D('private/'+key));await b.commit();try{const q=await F.getDoc(D('pass/'+key)),r=await F.getDoc(D('teach/pc'));if(q.exists()){await F.setDoc(D('pass/'+n),q.data());await F.deleteDoc(D('pass/'+key))}if(r.exists())await F.setDoc(D('teach/pc'),{m:Object.fromEntries(Object.entries(r.data().m||{}).map(([a,k])=>[a,k==key?n:k]))})}catch{}return n},
 async pushSave(key,t){await anon();await F.setDoc(D(`students/${key}/push/${await tid(t)}`),{tok:t,t:F.serverTimestamp()})},
 async pushDrop(key,t){await F.deleteDoc(D(`students/${key}/push/${await tid(t)}`))},
 async pushToks(key){const q=await F.getDocs(F.collection(db,`students/${key}/push`));return q.docs.map(x=>x.data().tok).filter(t=>typeof t=='string'&&t.length>20)},
@@ -38,6 +38,9 @@ async teachPost(v,u){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',ke
 async teachJoin(tok,on){const q=await KZ.teachPost({act:'join',tok,on},auth.currentUser);if(!q.ok)throw Error(q.error||'join')},
 async teachTell(v){return KZ.teachPost({act:'tell',...v},await anon())},
 /* The sending script looks up the email itself, so a link only ever goes to the address saved with that passport. */
+watchPass(key,fn){return F.onSnapshot(D('pass/'+key),x=>fn(x.exists()?x.data():null),()=>{})},
+async passMap(){const q=await F.getDoc(D('teach/pc'));return q.exists()&&q.data().m||{}},
+async savePass(l,m){const b=F.writeBatch(db);for(const[k,v]of l)b.set(D('pass/'+k),v);b.set(D('teach/pc'),{m});await b.commit()},
 async mailLink(key){const q=await KZ.teachPost({act:'link',key},auth.currentUser);if(!q.ok)throw Error(q.error||'mail')},
 async lostLink(email){const q=await KZ.teachPost({act:'lost',email},await anon());if(!q.ok)throw Error(q.error||'mail')},
 pushWarm(){auth.currentUser?.getIdToken().catch(()=>{})},
