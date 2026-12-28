@@ -33,7 +33,14 @@ service cloud.firestore {
 
     match /students/{id} {
       allow get: if teacher() || request.auth != null;
-      allow list, create, delete: if teacher();
+      allow list, delete: if teacher();
+      /* A community profile: empty, with no classes, and only one per phone. */
+      allow create: if teacher() || (request.auth != null && id.matches('^[A-Za-z0-9]{24}$')
+        && now().keys().hasOnly(['name', 'series', 'S'])
+        && now().name is string && now().name.size() > 0 && now().name.size() <= 80
+        && now().series == [] && now().S == {}
+        && !exists(/databases/$(db)/documents/links/$(request.auth.uid))
+        && getAfter(/databases/$(db)/documents/links/$(request.auth.uid)).data.key == id);
       allow update: if teacher() || (request.auth != null
         && now().keys().hasOnly(['name', 'series', 'S'])
         && now().name is string && now().name.size() > 0 && now().name.size() <= 80
@@ -52,7 +59,15 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/students/$(id));
       allow delete: if request.auth != null;
     }
-    match /private/{id} { allow read, write: if teacher(); }
+    match /private/{id} {
+      allow read, write: if teacher();
+      allow create: if request.auth != null
+        && now().keys().hasOnly(['email', 'upd', 'last'])
+        && now().email is string && now().email.size() > 4 && now().email.size() <= 120
+        && now().upd is bool && now().last is string && now().last.size() == 10
+        && !exists(/databases/$(db)/documents/students/$(id))
+        && getAfter(/databases/$(db)/documents/students/$(id)).data.series == [];
+    }
     match /teach/{id} { allow read, write: if teacher(); }
     match /open/{id} { allow read: if true; allow write: if teacher(); }
     match /requests/{uid} {
@@ -67,7 +82,7 @@ service cloud.firestore {
     }
     match /links/{uid} {
       allow create, update: if request.auth != null && request.auth.uid == uid && now().keys().hasOnly(['key'])
-        && exists(/databases/$(db)/documents/students/$(now().key));
+        && existsAfter(/databases/$(db)/documents/students/$(now().key));
     }
     match /classes/{k} {
       allow write: if teacher();

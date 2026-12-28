@@ -71,13 +71,14 @@ r("codes=t;pub=o;say('Saved.')","codes=t;pub=o;svOk=t.sv;putSv();say('Saved.')")
 # start-up
 i=s.index("setTimeout(()=>{slow=true;"); j=s.index("(async()=>{try{for(const n of[1,2,3,4,2021",i)
 s=s[:i]+"""const typing=()=>!!document.querySelector('.pl iframe')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');adm=true;store=KZ.store;let cnS=null;slow=true;let stopT=null;
-const putSv=()=>{if(!ed||!codesIn||dbs!='ok')return;const v=savedSv();for(const[id,x]of ST)if((x.S.sv||'')!==v){x.S.sv=v;queue(id)}putMv()},lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student'||goN=='student');else if(myRq()&&!myRq().key)watchRq()}draw(true);
+const putSv=()=>{if(!ed||!codesIn||dbs!='ok')return;const v=savedSv();for(const[id,x]of ST){const w=x.series.length?v:'';if((x.S.sv||'')!==w){x.S.sv=w;queue(id)}}putMv()},lastKey=()=>{try{return localStorage.getItem(MYK)||''}catch{return''}};{const k=hkey()||lastKey();if(k)openMy(k,cur()=='student'||goN=='student');else if(myRq()&&!myRq().key)watchRq()}draw(true);
 KZ.onTeacher((yes,mail,why)=>{if(why=='denied')say('That Google account isn’t on the teacher list.');if(why=='offline')say('Can’t check your account. Check your internet, then try again.');
 if(!yes){if(!ed)return;ed=false;TU='';pfD=null;vids={};vidIn=false;vdD={};vlk={};vlD={};vdO=false;cnS?.();cnS=null;cns=[];stopT?.();stopT=null;who=null;ST.clear();BASE.clear();dirty.clear();pin=null;codes={};busy=false;MY=self=rem=null;const k=lastKey();nav2('home');if(k)openMy(k);draw(true);return}
 if(ed)return;ed=true;TU=KZ.uid();pfD=null;cnS?.();cnS=KZ.classNotes((l,v,q)=>{cns=l;const w=!vidIn||!jq(v,vids)||!jq(q,vlk);vids=v;vlk=q;vidIn=true;if(w)putMv();if(ed&&tt=='notes'&&cur()=='teach'&&!typing())kpY()});KZP.by(()=>myN());KZP.keep('teach');if(goN=='teach'||KZP.app()&&cur()=='home'){tt='inbox';nav2('teach')}stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
 store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!codes.sv)codes.sv=SR.map(k=>codes[k]?.f).find(Boolean)||'';KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
-KZ.asks(l=>{rqs=l;if(!rqOn){rqOn=true;store.doc('open/rq').set({on:true}).catch(()=>{})}if(ed&&!typing()){const y=scrollY;draw();scrollTo(0,y)}});
+const cmB=new Set(),cmGo=x=>{cmB.add(x.id);const email=isEm(x.contact)?x.contact.toLowerCase():'';KZ.approve(x,norm({name:x.name,series:[],email,upd:x.up,last:iso0()})).then(n=>{say(x.name.trim().split(/\\s+/)[0]+' joined the community.');return email&&KZ.mailLink(n).then(()=>KZ.linkSent(x.id)).catch(()=>{})}).catch(()=>{})};
+KZ.asks(l=>{rqs=l;for(const x of l)if(x.cm&&!x.ok&&!cmB.has(x.id))cmGo(x);if(!rqOn){rqOn=true;store.doc('open/rq').set({on:true}).catch(()=>{})}if(ed&&!typing()){const y=scrollY;draw();scrollTo(0,y)}});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
@@ -104,9 +105,9 @@ r('<meta name="robots" content="noindex">','<meta name="robots" content="noindex
 r("await ref.set(cp(m));BASE.set(id,cp(m));","await ref.set(cp(m));if(ed)KZP.saved(id,b,m);BASE.set(id,cp(m));")
 r("if(y){bump(y,x.want);queue(x.key)}say(d.rqn?","if(y){bump(y,x.want);queue(x.key);KZP.opened(x.key,x.want)}say(d.rqn?")
 r("say(v.t?'Posted. Students see it on Home.':'Message taken down.')","say(v.t?'Posted. Students see it on Home.':'Message taken down.');if(v.t)KZP.news([...ST.keys()],v.t).then(q=>{if(q?.sent)say('Posted, and '+q.sent+(q.sent==1?' phone was notified.':' phones were notified.'))}).catch(()=>{})")
-r("${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2>","${ed?'':(KZP.state(MY)=='on'?KZP.card(MY):'')+`<section class=\"c full\"><h2>Keep it handy</h2>")
-r("student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${visas()}","student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY)}")
-r("for every student with a passport, for 2 weeks.</p>","for every student with a passport, for 2 weeks.${KZP.on()?' It also pops up on the phone of everyone who turned on notifications.':''}</p>")
+r("${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2>","${ed?'':(KZP.state(MY)=='on'?KZP.card(MY,isCm(ST.get(MY))):'')+`<section class=\"c full\"><h2>Keep it handy</h2>")
+r("student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${!ed&&who&&isCm(ST.get(who))?cmC():''}${visas()}","student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${!ed&&who&&isCm(ST.get(who))?cmC():''}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY,isCm(ST.get(MY)))}")
+r("for everyone with a passport or community profile, for 2 weeks.</p>","for everyone with a passport or community profile, for 2 weeks.${KZP.on()?' It also pops up on the phone of everyone who turned on notifications.':''}</p>")
 r("let mt;const say=t=>{","KZP.tell(t=>say(t));let mt;const say=t=>{")
 r("""<section class="c"><h2>Classes unlocked</h2>""","""${KZP.tcard(who)}<section class="c"><h2>Classes unlocked</h2>""")
 r("else if('gin' in d){","else if('pst' in d){b.disabled=true;KZP.test(d.pst).then(say).catch(()=>say('That didn’t send. Check your internet, then try again.')).finally(()=>b.disabled=false)}\nelse if('gin' in d){")

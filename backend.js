@@ -1,6 +1,6 @@
 /* Kizomba Mpls hub: saving and sign-in for the website. No student information is stored in this file. */
 (()=>{const F=window.FB,app=F.initializeApp(window.KZ_CONFIG),auth=F.getAuth(app),db=F.getFirestore(app);
-const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||'',...(x.last?{last:x.last}:{}),...(x.email?{email:x.email}:{})});
+const D=p=>F.doc(db,p),copy=x=>JSON.parse(JSON.stringify(x)),PUB=x=>({name:x.name,series:x.series,S:x.S}),PRV=x=>({notes:x.notes||[],folder:x.folder||'',...(x.last?{last:x.last}:{}),...(x.email?{email:x.email}:{}),...(x.upd?{upd:true}:{})});
 const snap=(id,data,cache)=>({id,exists:!!data,data:()=>data,metadata:{fromCache:!!cache}});
 const newKey=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(24));return[...b].map(n=>a[n%a.length]).join('')};
 let teacher=false;
@@ -42,17 +42,19 @@ async mailLink(key){const q=await KZ.teachPost({act:'link',key},auth.currentUser
 async lostLink(email){const q=await KZ.teachPost({act:'lost',email},await anon());if(!q.ok)throw Error(q.error||'mail')},
 pushWarm(){auth.currentUser?.getIdToken().catch(()=>{})},
 async pushSend(l){const r=await fetch(window.KZ_CONFIG.push,{method:'POST',keepalive:l.length<60,headers:{'Content-Type':'text/plain'},body:JSON.stringify({idt:await auth.currentUser.getIdToken(),msgs:l.map(({t,body,tag})=>({t,body,tag}))})}),q=await r.json();for(const t of q.bad||[]){const x=l.find(y=>y.t==t);if(x)KZ.pushDrop(x.id,t).catch(()=>{})}return q},
+/* A community profile has no classes, so nobody has to approve it. The database only allows an empty one, once per phone. */
+async joinCm({name,email,upd,last}){const u=await anon(),k=newKey(),b=F.writeBatch(db);b.set(D('students/'+k),{name,series:[],S:{}});b.set(D('private/'+k),{email,upd:!!upd,last});b.set(D('links/'+u.uid),{key:k});await b.commit();return k},
 /* Asking for access. A request opens nothing until a teacher approves it. */
 async ask(v){const u=await anon();await F.setDoc(D('requests/'+u.uid),{...copy(v),t:F.serverTimestamp()})},
 async watchAsk(fn){try{const u=await anon();return F.onSnapshot(D('requests/'+u.uid),x=>{if(x.exists())fn(x.data());else if(!x.metadata.fromCache)fn(null)},()=>{})}catch{return()=>{}}},
 async dropAsk(){const u=await anon();await F.deleteDoc(D('requests/'+u.uid))},
-asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{const v=x.data();return{id:x.id,name:String(v.name||''),contact:String(v.contact||''),want:(Array.isArray(v.want)?v.want:[]).filter(k=>/^(10|20)[123]$/.test(k)),key:/^[A-Za-z0-9]{20,40}$/.test(v.key||'')?v.key:'',ok:v.ok||'',sent:!!v.sent}}).filter(x=>x.name&&x.want.length)),()=>{})},
+asks(fn){return F.onSnapshot(F.collection(db,'requests'),q=>fn(q.docs.map(x=>{const v=x.data();return{id:x.id,name:String(v.name||''),contact:String(v.contact||''),want:(Array.isArray(v.want)?v.want:[]).filter(k=>/^(10|20)[123]$/.test(k)),key:/^[A-Za-z0-9]{20,40}$/.test(v.key||'')?v.key:'',ok:v.ok||'',sent:!!v.sent,cm:Array.isArray(v.want)&&v.want.includes('cm')&&!v.key,up:Array.isArray(v.want)&&v.want.includes('up')}}).filter(x=>x.name&&(x.want.length||x.cm))),()=>{})},
 /* Link sent: the phone or email isn't needed anymore, so it goes. */
 linkSent(id){const b=F.writeBatch(db);b.update(D('requests/'+id),{sent:true,contact:''});return b.commit()},
 /* Opened with the link on the phone that asked: the request is finished. */
 async gotLink(key){const u=await anon(),q=await F.getDoc(D('requests/'+u.uid));if(!q.exists()||q.data().ok!=key)return false;await F.deleteDoc(D('requests/'+u.uid));return true},
 decline(id){return F.deleteDoc(D('requests/'+id))},
-async approve(x,v){let id='';const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=id=newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit();return id},
+async approve(x,v){let id='';const b=F.writeBatch(db);if(x.key){b.update(D('students/'+x.key),{series:F.arrayUnion(...x.want)});b.delete(D('requests/'+x.id))}else{const n=id=x.cm?(await tid('cm'+x.id)).slice(0,24):newKey();v=copy(v);b.set(D('students/'+n),PUB(v));b.set(D('private/'+n),PRV(v));b.update(D('requests/'+x.id),{ok:n})}await b.commit();return id},
 onTeacher(fn){F.onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){teacher=false;fn(false);return}try{await F.getDoc(D('teach/pin'));teacher=true;fn(true,u.email)}catch(e){teacher=false;if(e.code=='permission-denied'){await F.signOut(auth);ready=null;fn(false,null,'denied')}else fn(false,null,'offline')}})},
 uid(){return auth.currentUser?.uid||''},
 /* Notes teachers leave each other about a class. Kept with the teacher-only records. */
