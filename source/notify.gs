@@ -1,4 +1,4 @@
-/* Kizomba Mpls hub: sends pop-up notifications and passport links by email. Lives in the studio's Google account, not on the website. Version 3. */
+/* Kizomba Mpls hub: sends pop-up notifications and passport links by email. Lives in the studio's Google account, not on the website. Version 4. */
 const PROJECT = 'kizomba-mpls-kizomba-passport';
 const SEND = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
 const DATA = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/';
@@ -15,7 +15,7 @@ function setUp() {
   let look = '', mail = '';
   try { find_('nobody@example.com'); } catch (x) { look = String(x).slice(0, 300); }
   try { mail_(STUDIO, 'Test: passport emails are working', 'This is a test from your student hub. Emails are working.', ''); } catch (x) { mail = String(x).slice(0, 300); }
-  Logger.log(push && !look && !mail ? 'READY. Version 3. Check ' + STUDIO + ' for a test email. Now make a new version.'
+  Logger.log(push && !look && !mail ? 'READY. Version 4. Check ' + STUDIO + ' for a test email. Now make a new version.'
     : 'NOT READY. Send this to Claude: push ' + (push ? 'ok' : code) + ', lookup ' + (look || 'ok') + ', email ' + (mail || 'ok'));
 }
 
@@ -40,7 +40,7 @@ function link_(q) {
   const d = read_('students/' + q.key, q.idt), v = read_('private/' + q.key, q.idt);
   const to = v && String((v.email || {}).stringValue || '');
   if (!d || !isEmail_(to)) return { error: 'no email' };
-  linkMail_(to, [{ key: q.key, name: String((d.name || {}).stringValue || '') }]);
+  linkMail_(to, [who_(q.key, d)]);
   return { ok: true };
 }
 
@@ -79,8 +79,14 @@ function find_(email) {
   return JSON.parse(r.getContentText()).filter(x => x.document).map(x => {
     const key = x.document.name.split('/').pop();
     const s = UrlFetchApp.fetch(DATA + 'students/' + key, { headers: own, muteHttpExceptions: true });
-    return s.getResponseCode() === 200 ? { key: key, name: String((((JSON.parse(s.getContentText()).fields || {}).name) || {}).stringValue || '') } : null;
+    return s.getResponseCode() === 200 ? who_(key, JSON.parse(s.getContentText()).fields || {}) : null;
   }).filter(Boolean);
+}
+
+/* A profile with no classes is a community profile. */
+function who_(key, d) {
+  const l = ((d.series || {}).arrayValue || {}).values || [];
+  return { key: key, name: String((d.name || {}).stringValue || ''), kind: l.length ? 'passport' : 'community profile' };
 }
 
 function isEmail_(t) {
@@ -89,14 +95,14 @@ function isEmail_(t) {
 
 function linkMail_(to, list) {
   const first = x => x.name.trim().split(/\s+/)[0].slice(0, 30) || 'there', url = x => HUB + '#p~' + x.key;
-  const h = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), one = list.length === 1;
+  const h = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), one = list.length === 1, kind = list.every(x => x.kind === list[0].kind) ? list[0].kind : 'passport';
   const keep = 'This link is private, so please don’t share it. Keep this email. If you ever lose the app, this link gets you back in.';
-  const home = 'To use it like an app, open the link, then add the page to your Home Screen. The steps are at the bottom of your passport.';
-  mail_(to, 'Your Kizomba Mpls passport',
-    'Hi ' + (one ? first(list[0]) : 'there') + '!\n\nYour passport is ready:\n' + list.map(x => (one ? '' : x.name + ': ') + url(x)).join('\n') + '\n\n' + keep + '\n\n' + home + '\n\nSee you on the dance floor!\nKizomba Mpls',
+  const home = 'To use it like an app, open the link, then add the page to your Home Screen. The steps are at the bottom of the page.';
+  mail_(to, 'Your Kizomba Mpls ' + kind,
+    'Hi ' + (one ? first(list[0]) : 'there') + '!\n\nYour ' + kind + ' is ready:\n' + list.map(x => (one ? '' : x.name + ': ') + url(x)).join('\n') + '\n\n' + keep + '\n\n' + home + '\n\nSee you on the dance floor!\nKizomba Mpls',
     '<div style="background:#16040f;padding:28px 16px;font-family:Montserrat,Helvetica,Arial,sans-serif"><div style="max-width:480px;margin:auto;background:#2a0824;border-radius:22px;padding:32px 26px;color:#fff;font-size:16px;line-height:1.55">'
-    + '<div style="font-size:15px;letter-spacing:1px;margin-bottom:22px"><b>KIZOMBA</b> MPLS</div><h1 style="font-size:26px;line-height:1.2;margin:0 0 12px;color:#fff">Hi ' + h(one ? first(list[0]) : 'there') + '!</h1><p style="margin:0 0 20px">Your passport is ready.</p>'
-    + list.map(x => '<p style="margin:0 0 14px"><a href="' + url(x) + '" style="display:inline-block;background:#ffb85c;color:#2a0824;font-weight:700;text-decoration:none;border-radius:999px;padding:14px 26px">' + (one ? 'Open my passport' : 'Open ' + h(first(x)) + '’s passport') + '</a></p>').join('')
+    + '<div style="font-size:15px;letter-spacing:1px;margin-bottom:22px"><b>KIZOMBA</b> MPLS</div><h1 style="font-size:26px;line-height:1.2;margin:0 0 12px;color:#fff">Hi ' + h(one ? first(list[0]) : 'there') + '!</h1><p style="margin:0 0 20px">Your ' + kind + ' is ready.</p>'
+    + list.map(x => '<p style="margin:0 0 14px"><a href="' + url(x) + '" style="display:inline-block;background:#ffb85c;color:#2a0824;font-weight:700;text-decoration:none;border-radius:999px;padding:14px 26px">' + (one ? 'Open my ' + (kind === 'passport' ? 'passport' : 'profile') : 'Open ' + h(first(x)) + '’s ' + (x.kind === 'passport' ? 'passport' : 'profile')) + '</a></p>').join('')
     + '<p style="margin:20px 0 12px">' + keep + '</p><p style="margin:0 0 20px">' + home + '</p><p style="margin:0">See you on the dance floor!<br>Kizomba Mpls</p></div></div>');
 }
 
