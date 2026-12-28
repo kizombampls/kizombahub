@@ -62,8 +62,9 @@ service cloud.firestore {
     match /private/{id} {
       allow read, write: if teacher();
       allow create: if request.auth != null
-        && now().keys().hasOnly(['email', 'upd', 'last'])
+        && now().keys().hasOnly(['email', 'upd', 'why', 'last'])
         && now().email is string && now().email.size() > 4 && now().email.size() <= 120
+        && now().why in ['', 'learn', 'dance', 'visit']
         && now().upd is bool && now().last is string && now().last.size() == 10
         && !exists(/databases/$(db)/documents/students/$(id))
         && getAfter(/databases/$(db)/documents/students/$(id)).data.series == [];

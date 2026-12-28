@@ -77,7 +77,7 @@ if(!yes){if(!ed)return;ed=false;TU='';pfD=null;vids={};vidIn=false;vdD={};vlk={}
 if(ed)return;ed=true;TU=KZ.uid();pfD=null;cnS?.();cnS=KZ.classNotes((l,v,q)=>{cns=l;const w=!vidIn||!jq(v,vids)||!jq(q,vlk);vids=v;vlk=q;vidIn=true;if(w)putMv();if(ed&&tt=='notes'&&cur()=='teach'&&!typing())kpY()});KZP.by(()=>myN());KZP.keep('teach');if(goN=='teach'||KZP.app()&&cur()=='home'){tt='inbox';nav2('teach')}stopMy?.();stopMy=null;who=null;self=rem=null;ST.clear();BASE.clear();dirty.clear();dbs='wait';
 store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';draw()}).catch(()=>{});
 store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!codes.sv)codes.sv=SR.map(k=>codes[k]?.f).find(Boolean)||'';KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
-const cmB=new Set(),cmGo=x=>{cmB.add(x.id);const email=isEm(x.contact)?x.contact.toLowerCase():'';KZ.approve(x,norm({name:x.name,series:[],email,upd:x.up,last:iso0()})).then(n=>{say(x.name.trim().split(/\\s+/)[0]+' joined the community.');return email&&KZ.mailLink(n).then(()=>KZ.linkSent(x.id)).catch(()=>{})}).catch(()=>{})};
+const cmB=new Set(),cmGo=x=>{cmB.add(x.id);const email=isEm(x.contact)?x.contact.toLowerCase():'';KZ.approve(x,norm({name:x.name,series:[],email,upd:x.up,why:x.why,last:iso0()})).then(n=>{say(x.name.trim().split(/\\s+/)[0]+' joined the community.');return email&&KZ.mailLink(n).then(()=>KZ.linkSent(x.id)).catch(()=>{})}).catch(()=>{})};
 KZ.asks(l=>{rqs=l;for(const x of l)if(x.cm&&!x.ok&&!cmB.has(x.id))cmGo(x);if(!rqOn){rqOn=true;store.doc('open/rq').set({on:true}).catch(()=>{})}if(ed&&!typing()){const y=scrollY;draw();scrollTo(0,y)}});
 const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
@@ -106,7 +106,10 @@ r("await ref.set(cp(m));BASE.set(id,cp(m));","await ref.set(cp(m));if(ed)KZP.sav
 r("if(y){bump(y,x.want);queue(x.key)}say(d.rqn?","if(y){bump(y,x.want);queue(x.key);KZP.opened(x.key,x.want)}say(d.rqn?")
 r("say(v.t?'Posted. Students see it on Home.':'Message taken down.')","say(v.t?'Posted. Students see it on Home.':'Message taken down.');if(v.t)KZP.news([...ST.keys()],v.t).then(q=>{if(q?.sent)say('Posted, and '+q.sent+(q.sent==1?' phone was notified.':' phones were notified.'))}).catch(()=>{})")
 r("${ed?'':`<section class=\"c full\"><h2>Keep it handy</h2>","${ed?'':(KZP.state(MY)=='on'?KZP.card(MY,isCm(ST.get(MY))):'')+`<section class=\"c full\"><h2>Keep it handy</h2>")
-r("student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${!ed&&who&&isCm(ST.get(who))?cmC():''}${visas()}","student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${!ed&&who&&isCm(ST.get(who))?cmC():''}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY,isCm(ST.get(MY)))}")
+r("student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${visas()}","student(){return `<div class=\"w g\">${unB()}${btB()}${asB(pass)}${visas()}${ed||KZP.state(MY)=='on'?'':KZP.card(MY,isCm(ST.get(MY)))}")
+r("student(){return `","student(){if(cmMe()&&who==MY)return cmP();return `")
+s=s.replace("[['students','Passport']]","[['students',cmMe()?'Profile':'Passport']]");assert "cmMe()?'Profile':'Passport']]),...(ed?" in s
+assert s.count(":'Open my passport'}</button>${spL(")==1;s=s.replace(":'Open my passport'}</button>${spL(",":cmMe()?'Open my profile':'Open my passport'}</button>${spL(")
 r("for everyone with a passport or community profile, for 2 weeks.</p>","for everyone with a passport or community profile, for 2 weeks.${KZP.on()?' It also pops up on the phone of everyone who turned on notifications.':''}</p>")
 r("let mt;const say=t=>{","KZP.tell(t=>say(t));let mt;const say=t=>{")
 r("""<section class="c"><h2>Classes unlocked</h2>""","""${KZP.tcard(who)}<section class="c"><h2>Classes unlocked</h2>""")
