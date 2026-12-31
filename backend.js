@@ -16,8 +16,9 @@ return F.setDoc(D(p),v)},
 async delete(){if(m){await dropToks(m[1]);await F.deleteDoc(D('pass/'+m[1])).catch(()=>{});const b=F.writeBatch(db);b.delete(D(p));b.delete(D('private/'+m[1]));return b.commit()}return F.deleteDoc(D(p))}}},
 collection:c=>({doc:()=>({id:newKey()}),
 async get(){const q=await F.getDocs(F.collection(db,c));return{docs:q.docs.map(x=>snap(x.id,x.data()))}},
-onSnapshot(ok,no){let A=null,B=null;const go=()=>{if(A&&B)ok({metadata:{fromCache:A.metadata.fromCache},docs:A.docs.map(x=>snap(x.id,{...x.data(),...(B.get(x.id)||{})}))})};
-const u=F.onSnapshot(F.collection(db,c),q=>{A=q;go()},no),w=F.onSnapshot(F.collection(db,'private'),q=>{B=new Map(q.docs.map(x=>[x.id,x.data()]));go()},no);return()=>{u();w()}}})};
+/* Ask for metadata too. Without it, when this phone already holds every student, nobody hears that the full list has arrived. */
+onSnapshot(ok,no){let A=null,B=null,fa,fb;const X={includeMetadataChanges:true},go=()=>{if(A&&B)ok({metadata:{fromCache:fa||fb},docs:A.docs.map(x=>snap(x.id,{...x.data(),...(B.get(x.id)||{})}))})};
+const u=F.onSnapshot(F.collection(db,c),X,q=>{const n=fa!==q.metadata.fromCache||q.docChanges().length;fa=q.metadata.fromCache;A=q;if(n)go()},no),w=F.onSnapshot(F.collection(db,'private'),X,q=>{const n=fb!==q.metadata.fromCache||q.docChanges().length;fb=q.metadata.fromCache;B=new Map(q.docs.map(x=>[x.id,x.data()]));if(n)go()},no);return()=>{u();w()}}})};
 let ready;const anon=()=>ready??=new Promise((ok,no)=>{const u=F.onAuthStateChanged(auth,async x=>{u();try{ok(x||(await F.signInAnonymously(auth)).user)}catch(e){ready=null;no(e)}})});
 window.KZ={store,newKey,
 async open(key,ok,no){try{const u=await anon();const q=await F.getDoc(D('students/'+key));if(!q.exists()){no('missing');return()=>{}}

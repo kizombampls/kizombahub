@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="kz-v" content="b548817ab6"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-YcXyFHdvF9eH/3OZ09eTiGhfIAKiaS8xaCWB/RgcZFg=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta name="kz-v" content="dddedc88c3"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-KdIPCDYa2lXrp/C2f951VPxjLBELeyihV2+Mpe5zw8s=' https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Kizomba Mpls student hub</title>
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a0824"><meta name="description" content="Kizomba Mpls student hub"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kizomba"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="logo-icon.png?v=095076cf"><link rel="icon" href="logo-icon.png?v=095076cf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -269,7 +269,7 @@ h2.sth{font-size:21px!important}.sth{display:flex;align-items:center;gap:10px;ma
 <div id="msg" role="status"></div>
 <script src="firebase-bundle.js?v=1d403b79"></script>
 <script src="config.js?v=b96235ba"></script>
-<script src="backend.js?v=a55ace51"></script>
+<script src="backend.js?v=dd383f89"></script>
 <script src="push.js?v=38b1c4fc"></script>
 <script src="pass.js?v=beff399b"></script>
 <script>
@@ -525,7 +525,7 @@ const kpY=()=>{const y=scrollY;draw();scrollTo(0,y)};
 const tellT=(kind,n)=>{const v={key:MY,k:ser,n:+n,kind};if(MY&&!ed)settle().then(()=>KZP.ask(v)).catch(()=>{})};KZP.onGo(g=>{if(g=='teach'&&ed){tt='inbox';leave();if(cur()=='teach')draw(true);else nav2('teach')}else if(g=='student'&&MY&&!ed)nav2('student')});let tt='inbox';const TT=[['inbox','Inbox'],['students','Students'],...(window.KZ?[['notes','Classes']]:[]),['message','News'],['settings','Settings']];
 const inbox=()=>{const o=[];for(const[id,x]of abc())for(const k of SR){const q=k=='201'?x.S:x.S['s'+k];for(const n of[1,2,3,4]){const t=q?.txt||{},f=q?.on||{};if(qOpen(t,n))o.push({id,k,n,x,h:'asked a question',q:t['ask'+n],b:'Answer'});if(f[n+'fb']&&!f[n+'fbd'])o.push({id,k,n,x,h:'would like feedback on their video',q:t['fbq'+n],b:'Give feedback'});if(['tg','tw','ans'].some(j=>NDR.has(id+'|'+k+'|'+j+n)))o.push({id,k,n,x,h:'has a note you haven’t sent',b:'Finish the note'})}}return o};
 const inN=()=>inbox().length+rqs.filter(x=>!x.ok&&!x.cm).length+lkW().length;
-const tIn=()=>{const l=inbox(),du=dueH(),rq=rqCard()+lkCard();return `${dbs=='late'?'<p class="full s">Can’t reach the saved list yet. Still trying.</p>':''}${window.KZ&&TU&&tpOk&&!myN()?'<section class="c full"><h2>Set up your profile</h2><p>Add your name, so students know who their notes are from.</p><button class="go" style="justify-self:start" data-tt="settings">Set it up</button></section>':''}${rq}${KZC.waiting()?KZC.review(ST,dbs=='ok'):''}${l.map(o=>`<section class="c full tin"><p class="s">${CN[o.k]}, week ${o.n}</p><h2>${esc(o.x.name)} ${o.h}</h2>${(o.q||'').trim()?`<p>“${esc(o.q.trim())}”</p>`:''}<button class="go" data-tq="${o.id}|${o.k}|${o.n}">${o.b}</button></section>`).join('')}${l.length||rq||du||KZC.waiting()?'':`<section class="c full"><h2>${dbs=='ok'?'You’re all caught up':'Loading…'}</h2><p>Student questions, feedback requests and new people asking for access show up here.</p></section>`}${du}${KZP.me(0)}`};
+const tIn=()=>{const l=inbox(),du=dueH(),rq=rqCard()+lkCard();return `${dbs=='late'?'<p class="full s">Can’t reach the saved list yet. Still trying.</p>':''}${window.KZ&&TU&&tpOk&&!myN()?'<section class="c full"><h2>Set up your profile</h2><p>Add your name, so students know who their notes are from.</p><button class="go" style="justify-self:start" data-tt="settings">Set it up</button></section>':''}${rq}${KZC.waiting()?KZC.review(ST,dbs=='ok'):''}${l.map(o=>`<section class="c full tin"><p class="s">${CN[o.k]}, week ${o.n}</p><h2>${esc(o.x.name)} ${o.h}</h2>${(o.q||'').trim()?`<p>“${esc(o.q.trim())}”</p>`:''}<button class="go" data-tq="${o.id}|${o.k}|${o.n}">${o.b}</button></section>`).join('')}${l.length||rq||du||KZC.waiting()?'':`<section class="c full"><h2>${dbs=='ok'?'You’re all caught up':dbs=='late'?'Still connecting…':'Loading…'}</h2><p>${dbs=='late'?'This is taking longer than usual. We’ll keep trying.':'Student questions, feedback requests and new people asking for access show up here.'}</p>${dbs=='late'?'<button class="go" data-rld>Try again</button>':''}</section>`}${du}${KZP.me(0)}`};
 function cls(){const all=[...ST.values()],n=k=>all.filter(x=>x.series.includes(k)).length,ks=SR.filter(n),cm=all.filter(isCm).length;if(clF=='cm'?!cm:clF&&!n(clF))clF='';if(clF!='cm')clW='';const nw=[...newS].filter(id=>ST.has(id));
 return `${dbs=='late'?'<p class="full s">Can’t reach the saved list yet. Still trying.</p>':''}
 <div class="full tsh"><h2>${all.length-cm==1?'1 student':all.length-cm+' students'}</h2><button class="gh" data-addo aria-expanded="${addO}">${addO?'Close':'Add students'}</button></div>
@@ -873,10 +873,10 @@ store.doc('teach/pin').get().then(x=>{pin=x.exists?String(x.data().pin||''):'';d
 store.doc('teach/codes').get().then(x=>{if(x.exists){codes=cp(x.data());if(!codes.sv)codes.sv=SR.map(k=>codes[k]?.f).find(Boolean)||'';KZ.syncClasses(codes);if(!typing())draw()}codesIn=true;svOk=codes.sv||'';putSv()}).catch(()=>{});
 const cmB=new Set(),cmGo=x=>{cmB.add(x.id);const email=isEm(x.contact)?x.contact.toLowerCase():'';KZ.approve(x,norm({name:x.name,series:[],email,upd:x.up,why:x.why,last:iso0()})).then(n=>{say(x.name.trim().split(/\s+/)[0]+' joined the community.');return email&&KZ.mailLink(n).then(()=>KZ.linkSent(x.id)).catch(()=>{})}).catch(()=>{})};
 KZ.asks(l=>{rqs=l;for(const x of l)if(x.cm&&!x.ok&&!cmB.has(x.id))cmGo(x);if(!rqOn){rqOn=true;store.doc('open/rq').set({on:true}).catch(()=>{})}if(ed&&!typing()){const y=scrollY;draw();scrollTo(0,y)}});
-const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-rld]'))location.reload()});const run=()=>stopT=store.collection('students').onSnapshot(q=>{if(!q.metadata.fromCache)dbs='ok';const seen=new Set();for(const x of q.docs){if(gone.has(x.id))continue;seen.add(x.id);if(!dirty.has(x.id)){const v=norm(cp(x.data()));ST.set(x.id,v);BASE.set(x.id,cp(v))}}
 if(!q.metadata.fromCache)for(const id of[...ST.keys()])if(!seen.has(id)&&!dirty.has(id)&&id!=who)ST.delete(id);
 if(who){if(!ST.has(who)){leave();nav2('teach')}else setS(ser)}
-putSv();putMv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw()});run();
+putSv();putMv();if(!typing()){const y=scrollY;draw();scrollTo(0,y)}else if($('ros')&&!who)$('ros').innerHTML=rosH()},()=>{dbs='late';if(!typing())draw();tryT()});const tryT=()=>{clearTimeout(window.kzT);window.kzT=setTimeout(()=>{if(!ed||dbs=='ok')return;const f=dbs;dbs='late';stopT?.();run();if(f!='late'&&!typing())draw();tryT()},12000)};run();tryT();
 if(cur()=='teach')draw(true);else if(['home','history','watch'].includes(cur())){const y=scrollY;draw();scrollTo(0,y)}else nav2('teach')});
 (async()=>{try{for(const n of[1,2,3,4,2021,2022,2023,2024,2031,2032,2033,2034]){const f=await db('readonly',s=>s.get(n));if(f&&!url[n])load(n,f)}if(Object.keys(url).length&&!/INPUT/.test(document.activeElement?.tagName))draw()}catch{}})();
 }
